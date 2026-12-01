@@ -1,0 +1,25 @@
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.Property
+
+// Intent targetPackage must be a literal: Android does not resolve string resources here.
+abstract class GeneratePortShortcuts extends DefaultTask {
+    @Input abstract Property<String> getApplicationId()
+    @InputFile abstract RegularFileProperty getTemplate()
+    @OutputDirectory abstract DirectoryProperty getOutputDirectory()
+
+    @TaskAction void generate() {
+        def output = outputDirectory.get().file('xml/shortcuts.xml').asFile
+        output.parentFile.mkdirs()
+        output.text = template.get().asFile.text.replace('${applicationId}', applicationId.get())
+    }
+}
+
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    def generate = tasks.register("generate${variant.name.capitalize()}PortShortcuts", GeneratePortShortcuts) {
+        applicationId.set(variant.applicationId)
+        template.set(layout.projectDirectory.file('shortcuts.xml'))
+        outputDirectory.set(layout.buildDirectory.dir("generated/res/portShortcuts/${variant.name}"))
+    }
+    variant.sources.res.addGeneratedSourceDirectory(generate) { task -> task.outputDirectory }
+}

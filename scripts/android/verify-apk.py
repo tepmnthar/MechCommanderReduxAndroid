@@ -38,7 +38,14 @@ def main():
             data = archive.read(name)
             assert name.startswith('lib/arm64-v8a/') and data[:4] == b'\x7fELF' and data[4:6] == b'\x02\x01'
             assert struct.unpack_from('<H', data, 18)[0] == 183, name
-        assert 'res/xml/shortcuts.xml' in files
+        # Release resource optimization can shorten the ZIP member name.
+        resources = subprocess.check_output([str(aapt), 'dump', 'resources', str(args.apk)]).decode()
+        shortcut = re.search(r'xml/shortcuts\b[^\n]*\n\s*\([^\n]*\) \(file\) ([^\s]+)', resources)
+        assert shortcut and shortcut[1] in files, 'Shortcut XML resource is missing'
+        shortcut_xml = subprocess.check_output(
+            [str(aapt), 'dump', 'xmltree', '--file', shortcut[1], str(args.apk)]).decode()
+        target = re.search(r'android:targetPackage[^\n]*="([^"]+)"', shortcut_xml)
+        assert target and target[1] == package, 'Shortcut must target the literal application ID'
     print(json.dumps({'package':package, 'version':version, 'versionCode':int(code),
                       'bytes':args.apk.stat().st_size, 'sha256':hashlib.sha256(args.apk.read_bytes()).hexdigest(),
                       'nativeAbi':'arm64-v8a', 'gameDataIncluded':False}, indent=2))

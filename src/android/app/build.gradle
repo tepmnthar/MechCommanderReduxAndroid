@@ -12,7 +12,6 @@ if (signing.values().any { it } && !signing.values().every { it }) {
 
 android {
     namespace 'org.mechcommander.redux'
-    buildFeatures { resValues = true }
     compileSdk 36
     buildToolsVersion '36.0.0'
     ndkVersion '28.2.13676358'
@@ -22,7 +21,6 @@ android {
         targetSdk 35
         versionCode providers.gradleProperty('mcgVersionCode').get().toInteger()
         versionName releaseVersion
-        resValue 'string', 'port_application_id', appId
         ndk { abiFilters 'arm64-v8a' }
         externalNativeBuild {
             cmake {
@@ -44,7 +42,6 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix '.test'
-            resValue 'string', 'port_application_id', appId + '.test'
         }
         release {
             // JNI entry points and layout resources are discovered by stable names.
@@ -66,3 +63,4 @@ android {
 }
 
 apply from: rootProject.file('gradle/touch-actions.gradle')
+apply from: rootProject.file('gradle/shortcuts.gradle')
