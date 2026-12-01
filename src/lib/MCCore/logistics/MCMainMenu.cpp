@@ -77,6 +77,7 @@ void ReplayCinema()
     Mission()->NextState = MCMissionState::PlayMovie;
     Mission()->State = MCMissionState::PlayMovie;
     Mission()->CurrentMovie = 0;
+    Mission()->PlayingCampaignCinema = true;
     GlobalLog()->MainScreen->ShowGuiWindow(false);
     SoundSystem()->StopDigitalMusic();
 }

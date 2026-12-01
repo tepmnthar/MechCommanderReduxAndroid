@@ -118,6 +118,8 @@ public:
     MCGuiHandle<MCMissionResultsScreen> ResultsScreen;
     /// <summary>Index into <see cref="Movies"/> of the movie to play next (<c>SmackerMovieId</c>); -1 = none.</summary>
     int32_t CurrentMovie = 0;
+    // Set for the entire opening replay or campaign ending, including subsequent clips.
+    bool PlayingCampaignCinema = false;
     /// <summary>The Smacker movie names (<c>Movie%d</c>).</summary>
     std::vector<std::string> Movies;
     /// <summary>Index into <see cref="Scenarios"/> of the current scenario (<c>ScenarioId</c>); -1 = none.</summary>

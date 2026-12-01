@@ -1,0 +1,16 @@
+<resources>
+    <string name="game_files">Game files</string>
+    <string name="choose_folder_help">Select the folder containing MCX.EXE. Redux reads the game files and writes saves in that folder.</string>
+    <string name="storage_access">Allow storage access</string>
+    <string name="choose_folder">Choose game folder</string>
+    <string name="start_game">Start game</string>
+    <string name="restart_help">Starting from here restarts any running game with the selected folder.</string>
+    <string name="up_folder">Up</string>
+    <string name="cancel_folder">Cancel</string>
+    <string name="use_folder">Use this folder</string>
+    <string name="storage_volumes">Storage locations</string>
+    <string name="reading_folder">Reading folder…</string>
+    <string name="cannot_list_folder">Unable to read this folder.</string>
+    <string name="marker_found">MCX.EXE found in this folder.</string>
+    <string name="marker_missing">MCX.EXE not found in this folder.</string>
+</resources>

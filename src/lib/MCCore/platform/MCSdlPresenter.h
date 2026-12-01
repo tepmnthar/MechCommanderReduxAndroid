@@ -1,4 +1,7 @@
 #pragma once
+#ifdef __ANDROID__
+#include "AndroidFrameCounter.h"
+#endif
 
 #include "platform/MCPresenter.h"
 #include "platform/MCSdlHandle.h"
@@ -66,4 +69,7 @@ private:
     int _Fade = 0;
     /// <summary>The CPU's composite of the screen.</summary>
     std::vector<uint8_t> _Composed;
+#ifdef __ANDROID__
+    AndroidFrameCounter _FrameCounter;
+#endif
 };

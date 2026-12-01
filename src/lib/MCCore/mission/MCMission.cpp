@@ -508,6 +508,7 @@ auto MCMission::Run() -> int32_t
         }
         case MCMissionState::Logistics:
         {
+            PlayingCampaignCinema = false;
             if (Logistics != nullptr && Logistics->CurrentScreen()->IsShowing() == 0)
             {
                 Logistics->ShowLogScreen(true, false);
@@ -617,7 +618,8 @@ auto MCMission::Run() -> int32_t
                     SoundSystem()->StopDigitalMusic();
                 }
 
-                std::string movieName = GamePath(CDmoviePath, Movies[static_cast<size_t>(movie)], ".smk");
+                const auto& directory = PlayingCampaignCinema ? CampaignCinemaDirectory() : CDmoviePath;
+                std::string movieName = GamePath(directory, Movies[static_cast<size_t>(movie)], ".smk");
                 // MCX.EXE: when movie 1 (the opening) isn't installed, it scans drives C: to Z: for a CD-ROM holding
                 // \data\movies\opening.smk. The port reads movies from the install only.
                 GuiSystem().StartSmackerMovie(movieName);
@@ -930,6 +932,7 @@ auto MCMission::CloseResultsScreen() -> void
             return;
         }
 
+        PlayingCampaignCinema = true;
         CurrentMovie = 3;
         State = MCMissionState::PlayMovie;
         NextState = MCMissionState::PlayMovie;

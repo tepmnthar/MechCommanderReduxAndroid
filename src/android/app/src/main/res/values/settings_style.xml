@@ -1,0 +1,8 @@
+<resources>
+    <style name="PortDialog" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+        <item name="android:colorAccent">#57D7CC</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimAmount">0.68</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

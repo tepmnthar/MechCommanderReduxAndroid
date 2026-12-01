@@ -1,4 +1,7 @@
 #include "stdafx.h"
+#ifdef __ANDROID__
+#include <SDL3/SDL_main.h>
+#endif
 #include "MCConsole.h"
 #include "MCCrashTrace.h"
 #include "MCGameFolder.h"

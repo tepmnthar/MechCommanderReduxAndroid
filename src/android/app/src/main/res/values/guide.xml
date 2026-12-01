@@ -1,0 +1,25 @@
+<resources>
+    <string name="display">Display</string>
+    <string name="show_fps">Show FPS</string>
+    <string name="fps_explanation">Show the game’s rendering rate at the top center of the picture.</string>
+    <string name="movement_delay">Drag on movement (0 ms)</string>
+    <string name="tutorial">Tutorial</string>
+    <string name="credits">Credits &amp; licenses</string>
+    <string name="guide_tap">Tap to click</string>
+    <string name="guide_tap_body">Lift one finger to left-click where you touched. Tap a unit to select it, then tap the battlefield to give an order.</string>
+    <string name="guide_drag">Drag an item or select a group</string>
+    <string name="guide_drag_hold">Hold for %1$d ms, then slide. Start on a card to carry it, or on open ground to draw a selection box. Lift to drop or finish selecting.</string>
+    <string name="guide_drag_move">With Drag on movement, slide one finger to start dragging from its first touch. Start on a card to carry it, or on open ground to draw a selection box. Lift to finish.</string>
+    <string name="guide_run">Double-tap to run</string>
+    <string name="guide_run_body">With units selected, tap a battlefield destination twice. The first tap gives the normal order. The second uses your Move Full Speed binding.</string>
+    <string name="guide_right">Right-click with two fingers</string>
+    <string name="guide_right_body">Place finger 1 on the target. Tap and lift finger 2 anywhere. To hold the right button, keep both fingers still for 200 ms, then move finger 1 to aim. Lifting finger 1 first keeps the button down until finger 2 lifts.</string>
+    <string name="guide_right_image">Finger 1 stays on the target. Finger 2 taps farther away to right-click the first location.</string>
+    <string name="guide_pan">Slide two fingers together</string>
+    <string name="guide_pan_body">Place both fingers before starting a drag, then slide together. On the battlefield this pans the camera. On the minimap it pans the map image. Over a list or text page it scrolls the panel under finger 1. Lift either finger to stop. Spreading your fingers does not zoom.</string>
+    <string name="guide_pan_image">Two fingers move in the same direction. Their spacing stays the same.</string>
+    <string name="guide_back">Return or pause</string>
+    <string name="guide_back_body">Use Android Back, including the system edge swipe, to send Esc. It skips movies or pauses a mission. On the pause screen, tap Enter · Abort to leave the mission or Esc · Resume to continue. In Port settings, Back closes the settings page first.</string>
+    <string name="guide_hold_target">Hold the target</string>
+    <string name="guide_tap_elsewhere">Tap elsewhere</string>
+</resources>

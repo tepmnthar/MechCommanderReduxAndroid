@@ -1,0 +1,31 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <Switch android:id="@+id/touch_enabled" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:paddingEnd="8dp" android:text="@string/touch_controls" style="@style/SettingsOption" />
+    <TextView style="@style/SettingsCopy" android:text="@string/touch_controls_help" />
+    <LinearLayout android:id="@+id/hold_options" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:id="@+id/delay_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="14dp" android:labelFor="@id/delay" android:text="@string/hold_delay" style="@style/SettingsOption" android:paddingBottom="3dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/hold_explanation" style="@style/SettingsCopy" />
+        <RadioGroup android:id="@+id/delay_mode" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <RadioButton android:id="@+id/system_delay" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/system_delay" style="@style/SettingsOption" />
+            <RadioButton android:id="@+id/custom_delay" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/custom_delay" style="@style/SettingsOption" />
+            <RadioButton android:id="@+id/movement_delay" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/movement_delay" style="@style/SettingsOption" />
+        </RadioGroup>
+        <SeekBar android:id="@+id/delay" android:layout_width="match_parent" android:layout_height="48dp" android:contentDescription="@string/hold_delay" />
+        <LinearLayout android:id="@+id/delay_values" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingBottom="6dp">
+            <TextView android:id="@+id/min_delay" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" style="@style/SettingsOption" />
+            <TextView android:id="@+id/current_delay" android:layout_width="wrap_content" android:layout_height="wrap_content" style="@style/SettingsOption" />
+            <TextView android:id="@+id/max_delay" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:gravity="end" style="@style/SettingsOption" />
+        </LinearLayout>
+        <TextView android:id="@+id/tap_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="14dp" android:labelFor="@id/tap_interval" android:text="@string/double_tap" style="@style/SettingsOption" android:paddingBottom="3dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/double_tap_help" style="@style/SettingsCopy" />
+        <RadioGroup android:id="@+id/tap_mode" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <RadioButton android:id="@+id/system_tap" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/system_delay" style="@style/SettingsOption" />
+            <RadioButton android:id="@+id/custom_tap" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/custom_delay" style="@style/SettingsOption" />
+        </RadioGroup>
+        <SeekBar android:id="@+id/tap_interval" android:layout_width="match_parent" android:layout_height="48dp" android:contentDescription="@string/double_tap" />
+        <LinearLayout android:id="@+id/tap_values" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingBottom="6dp">
+            <TextView android:id="@+id/min_tap" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" style="@style/SettingsOption" />
+            <TextView android:id="@+id/current_tap" android:layout_width="wrap_content" android:layout_height="wrap_content" style="@style/SettingsOption" />
+            <TextView android:id="@+id/max_tap" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:gravity="end" style="@style/SettingsOption" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

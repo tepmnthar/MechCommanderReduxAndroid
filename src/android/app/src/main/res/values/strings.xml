@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name" translatable="false">Mech Commander: Gold</string>
+    <string name="port_settings">Port settings</string>
+    <string name="done">Done</string>
+    <string name="touch_controls">Touch controls</string>
+    <string name="touch_controls_help">Use finger gestures to control the game.</string>
+    <string name="hold_delay">Hold delay</string>
+    <string name="hold_explanation">Time to hold before dragging an item or drawing a selection box.</string>
+    <string name="system_delay">Use Android default</string>
+    <string name="custom_delay">Custom</string>
+    <string name="delay_ms">%1$d ms</string>
+    <string name="double_tap">Double-tap interval</string>
+    <string name="double_tap_help">Maximum time between lifting your first tap and starting your second.</string>
+    <string name="pause_abort">Enter · Abort</string>
+    <string name="pause_resume">Esc · Resume</string>
+</resources>

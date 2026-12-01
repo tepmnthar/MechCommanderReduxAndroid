@@ -1,0 +1,16 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <Switch android:id="@+id/show_battlefield_buttons" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:paddingEnd="8dp" android:text="@string/show_battlefield_buttons" style="@style/SettingsOption" />
+    <LinearLayout android:id="@+id/button_layout_options" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="14dp" android:text="@string/overlay_layout" style="@style/SettingsOption" android:paddingBottom="3dp" />
+        <RadioGroup android:id="@+id/button_layout" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <RadioButton style="@style/LayoutChoice" android:id="@+id/layout_basic" android:text="@string/overlay_basic" />
+            <RadioButton style="@style/LayoutChoice" android:id="@+id/layout_advanced" android:text="@string/overlay_advanced" />
+            <RadioButton style="@style/LayoutChoice" android:id="@+id/layout_full" android:text="@string/overlay_full" />
+        </RadioGroup>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingTop="14dp" android:paddingBottom="3dp">
+            <TextView style="@style/SettingsOption" android:layout_width="0dp" android:layout_weight="1" android:text="@string/overlay_opacity" android:labelFor="@+id/overlay_opacity_slider" />
+            <TextView android:id="@+id/opacity_value" style="@style/SettingsOption" android:layout_width="wrap_content" />
+        </LinearLayout>
+        <SeekBar android:id="@id/overlay_opacity_slider" android:layout_width="match_parent" android:layout_height="48dp" android:max="16" android:contentDescription="@string/overlay_opacity" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,19 @@
+<resources>
+    <string name="read_notice">Read notice</string>
+    <string name="notice_for">Read notice for %1$s</string>
+    <string name="notice_error">The included notice could not be read.</string>
+    <string name="redux_link" translatable="false"><a href="https://github.com/RevenantBob/MechCommanderRedux">MechCommander Redux</a></string>
+    <string name="redux_role">Game engine and launcher artwork. Based on commit b0ada64 by RevenantBob and the Redux contributors. This revision includes a legal notice and does not specify a license for the engine code.</string>
+    <string name="gold_name" translatable="false">MechCommander Gold</string>
+    <string name="gold_role">Original game by FASA Interactive, published by MicroProse in 1999. Game content and trademarks belong to their respective owners.</string>
+    <string name="sdl_link" translatable="false"><a href="https://github.com/libsdl-org/SDL/tree/release-3.4.12">SDL 3.4.12</a></string>
+    <string name="sdl_role">Android activity, video, input and audio. Sam Lantinga and SDL contributors. zlib license.</string>
+    <string name="llvm_link" translatable="false"><a href="https://libcxx.llvm.org/">LLVM libc++</a></string>
+    <string name="llvm_role">Shared C++ runtime from Android NDK r28c, LLVM 19.0.1. Apache License 2.0 with LLVM Exceptions. The included notice also preserves legacy attributions.</string>
+    <string name="hid_link" translatable="false"><a href="https://github.com/libusb/hidapi">HIDAPI 0.14.0</a></string>
+    <string name="hid_role">Human interface device support, as bundled in SDL 3.4.12. Alan Ott and contributors. Distributed under its BSD license option.</string>
+    <string name="yuv_link" translatable="false"><a href="https://github.com/libsdl-org/SDL/tree/release-3.4.12/src/video/yuv2rgb">yuv2rgb</a></string>
+    <string name="yuv_role">Video color conversion, as bundled in SDL 3.4.12. Adrien Descamps. BSD 3-Clause license.</string>
+    <string name="sdl_parts_link" translatable="false"><a href="https://github.com/libsdl-org/SDL/tree/release-3.4.12/src">SDL component notices</a></string>
+    <string name="sdl_parts_role">Image decoding, graphics headers, input, math and standard library routines included with SDL 3.4.12.</string>
+</resources>

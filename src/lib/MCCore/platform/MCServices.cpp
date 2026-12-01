@@ -43,7 +43,7 @@ uint64_t MCSystemClock::UtcFileTime()
 
 uint64_t MCSystemClock::LocalFileTime()
 {
-#if defined(__APPLE__)
+#if defined(__APPLE__) || defined(__ANDROID__)
     // libc++ has no std::chrono::current_zone(); use the C library's UTC offset for "now".
     const auto now = std::chrono::system_clock::now();
     const std::time_t t = std::chrono::system_clock::to_time_t(now);
