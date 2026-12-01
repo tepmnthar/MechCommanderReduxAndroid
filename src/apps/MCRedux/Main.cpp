@@ -10,6 +10,7 @@
 #include "gui/MCGuiStartup.h"
 #include "platform/MCAllocator.h"
 #include "platform/MCFileSystem.h"
+#include "Localization.h"
 
 namespace
 {
@@ -18,6 +19,7 @@ namespace
     {
         std::filesystem::path DataFolder;
         std::filesystem::path UserFolder;
+        std::filesystem::path LocalizationFolder;
         std::string GameCommandLine;
     };
 
@@ -29,6 +31,7 @@ namespace
         "                   SYSTEM.CFG, the current folder, then the executable's folder;\n"
         "                   without any, the folder chosen last time or found, else ask.\n"
         "  --user         - Where saves, prefs and temp files go (default: the SDL pref path)\n"
+        "  --localization - Prepared localization run directory (not a ZIP)\n"
         "                   game options, as MCX.EXE takes them.\n"
         "  -mission <n>   - Start game segment n of SYSTEM.CFG's missionName (skips logistics)\n"
         "  -load <file>   - Load a saved game\n"
@@ -143,14 +146,15 @@ namespace
         {
             const std::string_view arg = arguments[i];
 
-            if (arg == "--data" || arg == "-d" || arg == "--user")
+            if (arg == "--data" || arg == "-d" || arg == "--user" || arg == "--localization")
             {
                 if (i + 1 >= arguments.size())
                 {
                     return std::unexpected(std::format("{} needs a folder", arg));
                 }
 
-                (arg == "--user" ? options.UserFolder : options.DataFolder) = MCFileSystem::FromUtf8(arguments[++i]);
+                (arg == "--localization" ? options.LocalizationFolder :
+                    arg == "--user" ? options.UserFolder : options.DataFolder) = MCFileSystem::FromUtf8(arguments[++i]);
             }
             else if (arg == "--help" || arg == "-h")
             {
@@ -291,7 +295,20 @@ int main(int argc, char** argv)
     SDL_Log("Game data: %s", MCFileSystem::ToUtf8(options->DataFolder).c_str());
     SDL_Log("User data: %s", MCFileSystem::ToUtf8(options->UserFolder).c_str());
 
+    if (!options->LocalizationFolder.empty())
+    {
+        std::string error;
+        if (!mcloc::ActivatePrepared(options->LocalizationFolder, error))
+        {
+            Report("Localization: " + error, true);
+            SDL_Quit();
+            return 1;
+        }
+        SDL_Log("Localization: %s (%s)", mcloc::Active()->Id().c_str(), mcloc::Active()->Digest().c_str());
+    }
+
     const int result = RunGame(options->GameCommandLine);
+    mcloc::Deactivate();
     SDL_Quit();
     return result;
 }

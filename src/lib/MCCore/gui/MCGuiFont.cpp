@@ -1,4 +1,6 @@
 #include "stdafx.h"
+#include "gui/MCTextCodec.h"
+#include "gui/MCBitmapFont.h"
 #include "gui/MCGuiFont.h"
 #include "gui/MCFontGlyphs.h"
 #include "lib/MCFatal.h"
@@ -88,7 +90,15 @@ auto MCGuiFont::Height() const -> int32_t
         return 0;
     }
 
-    return VfxFontHeight(FontData.Bytes());
+    const int h = VfxFontHeight(FontData.Bytes());
+    return MCBitmapFont::Available() ? MCBitmapFont::Tier(h) : h;
+}
+
+auto MCGuiFont::Height(std::string_view text) const -> int32_t
+{
+    if (FontData.Empty()) return 0;
+    const int h = VfxFontHeight(FontData.Bytes());
+    return MCText::HasWide(text) ? MCBitmapFont::Tier(h) : h;
 }
 
 auto MCGuiFont::Width(std::string_view text) const -> int32_t
@@ -100,9 +110,13 @@ auto MCGuiFont::Width(std::string_view text) const -> int32_t
 
     int32_t total = 0;
 
-    for (const char c : CString(text))
+    text = CString(text);
+    while (!text.empty())
     {
-        total += VfxCharacterWidth(FontData.Bytes(), static_cast<uint8_t>(c));
+        const auto [cp, bytes] = MCText::NextFontGlyph(text);
+        total += MCText::UsesBitmapFont(cp) ? MCBitmapFont::Advance(cp, MCBitmapFont::Tier(VfxFontHeight(FontData.Bytes()))) :
+                            VfxCharacterWidth(FontData.Bytes(), static_cast<int>(cp));
+        text.remove_prefix(bytes);
     }
 
     return total;
@@ -156,10 +170,7 @@ auto MCGuiFont::WriteString(const MCPane& pane, int32_t xPos, int32_t yPos, std:
     // Too wide: the last character comes off until it fits.
     if (maxWidth != -1)
     {
-        while (!text.empty() && maxWidth < Width(text))
-        {
-            text.remove_suffix(1);
-        }
+        text = text.substr(0, static_cast<size_t>(CharactersToWidth(text, maxWidth, false)));
     }
 
     const std::string shown(text);
@@ -189,41 +200,21 @@ auto MCGuiFont::CharactersToWidth(std::string_view text, int32_t maxWidth, bool 
 {
     text = CString(text);
 
-    if (!wordWrap)
+    size_t end = 0;
+    int used = 0;
+    int lastBreak = -1;
+    while (end < text.size())
     {
-        // Characters come off the end (as WriteString cuts) until the rest fits.
-        size_t end = text.size();
-
-        while (end > 0 && Width(text.substr(0, end)) > maxWidth)
+        const auto [cp, bytes] = MCText::NextFontGlyph(text.substr(end));
+        if (cp == ' ' || (end && MCText::UsesBitmapFont(cp))) lastBreak = static_cast<int>(end);
+        used += Width(text.substr(end, bytes));
+        if (used > maxWidth)
         {
-            end--;
+            if (wordWrap && MCText::UsesBitmapFont(cp) && end == 0) return static_cast<int>(bytes);
+            return wordWrap ? lastBreak : static_cast<int>(end);
         }
-
-        return static_cast<int32_t>(end);
+        end += bytes;
+        if (MCText::UsesBitmapFont(cp)) lastBreak = static_cast<int>(end);
     }
-
-    if (Width(text) <= maxWidth)
-    {
-        return static_cast<int32_t>(text.size());
-    }
-
-    // Cut at the last space, then the one before it, until the rest fits.
-    size_t space = text.rfind(' ');
-
-    if (space == std::string_view::npos)
-    {
-        return -1;
-    }
-
-    while (maxWidth < Width(text.substr(0, space)))
-    {
-        space = space == 0 ? std::string_view::npos : text.rfind(' ', space - 1);
-
-        if (space == std::string_view::npos)
-        {
-            return -1;
-        }
-    }
-
-    return static_cast<int32_t>(space);
+    return static_cast<int>(end);
 }

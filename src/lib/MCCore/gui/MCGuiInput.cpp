@@ -588,13 +588,14 @@ auto TranslateGuiMessage(uint32_t message, uint32_t wParam, int32_t lParam) -> i
         }
         case WM_CHAR:
         {
-            if (CheatsOn)
+            if (CheatsOn && wParam <= 255)
             {
                 CheckCheatCodes(static_cast<char>(low));
             }
 
             event.Type = MCGuiEventType::Character;
-            event.Key = low;
+            event.Key = wParam <= 255 ? low : 0;
+            event.TextScalar = wParam > 255 ? wParam : 0;
             event.ScanCode = scanCode;
             // The character's modifiers are read from wParam's MK_ bits, as for a mouse message.
             event.CtrlKey = low & MK_CONTROL;

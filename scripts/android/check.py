@@ -13,7 +13,7 @@ RES = ANDROID / 'app/src/main/res'
 
 def main():
     version = json.loads((ROOT / 'version.json').read_text())['version']
-    assert re.fullmatch(r'\d+\.\d+\.\d+', version), 'Invalid release version'
+    assert re.fullmatch(r'\d+\.\d+\.\d+(?:-preview\.\d+)?', version), 'Invalid release version'
     entries = re.findall(r'^MC_TOUCH_ACTION\((\w+),\s*(\w+),\s*(\d+)\)$',
                          (ANDROID / 'TouchActions.def').read_text(), re.M)
     assert len(entries) == 21, 'Review protocol compatibility when adding actions'

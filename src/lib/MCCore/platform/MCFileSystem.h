@@ -9,10 +9,13 @@
 /// relative path the game uses resolves against <see cref="GameRoot"/>, the retail install (<c>--data</c>), with
 /// <c>\</c> as a separator and case ignored, so the same paths work on a case-sensitive file system.
 ///
-/// The install is never written to. When a user folder is set (<see cref="SetUserRoot"/>), it overlays the install:
+/// When a user folder is set (<see cref="SetUserRoot"/>), it overlays the install:
 /// a relative path is looked up there first, and everything the game creates, renames or deletes happens there
 /// (saves, PREFS.CFG, the temp FITs). The one exception is deleting a save (<see cref="RemoveSave"/>), which also
 /// removes the install's copy. Without one (the tests), both roots are the install.
+/// Android deliberately uses the game folder for both roots. When localization is active, declared replacements
+/// overlay both roots. PKK, SOL and MPK writes go to its disposable run directory; SAV and persistent settings
+/// retain the original user/data behavior. Session-file deletions hide lower copies without deleting them.
 ///
 /// Every function forwards to the current context's <see cref="MCFileSource"/> (platform/MCServices.h): the disk
 /// (<see cref="MCDiskFileSource"/>) in the game, maybe files in memory in a test.
@@ -48,6 +51,7 @@ namespace MCFileSystem
     /// Maps a path to where the game may write it: under the user folder for a relative path (its folders are
     /// created). When <paramref name="copyExisting"/> is set and the file exists only in the install, it is copied
     /// over first, so opening it for update changes the copy.
+    /// With localization, PKK/SOL/MPK target the current run even when no replacement was supplied.
     /// </summary>
     std::filesystem::path ResolveWrite(std::string_view gamePath, bool copyExisting = false);
 

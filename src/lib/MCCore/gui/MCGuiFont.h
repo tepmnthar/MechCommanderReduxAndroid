@@ -33,6 +33,7 @@ public:
 
     /// <summary>The font's height (0 without letters).</summary>
     int32_t Height() const;
+    int32_t Height(std::string_view text) const;
     /// <summary>The width of <paramref name="text"/> in pixels.</summary>
     int32_t Width(std::string_view text) const;
     /// <summary>The width of one character.</summary>
@@ -54,8 +55,8 @@ public:
     int32_t WriteStringToNewline(const MCPane& pane, int32_t xPos, int32_t yPos, std::string_view text);
 
     /// <summary>
-    /// How many characters of <paramref name="text"/> fit in <paramref name="maxWidth"/> pixels; with
-    /// <paramref name="wordWrap"/>, breaking at a space (-1 when no break fits).
+    /// How many complete characters (returned as a byte offset) of <paramref name="text"/> fit in <paramref name="maxWidth"/> pixels; with
+    /// <paramref name="wordWrap"/>, breaking at a space or between Chinese characters (-1 when no break fits).
     /// </summary>
     int32_t CharactersToWidth(std::string_view text, int32_t maxWidth, bool wordWrap) const;
 

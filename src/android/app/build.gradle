@@ -46,7 +46,7 @@ android {
         externalNativeBuild {
             cmake {
                 arguments '-DANDROID_STL=c++_shared', '-DCMAKE_BUILD_TYPE=Release'
-                targets 'main', 'SDL3-shared'
+                targets 'main', 'SDL3-shared', 'mcg_localization_jni'
             }
         }
     }

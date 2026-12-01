@@ -22,4 +22,8 @@
 - CI builds without game data. Input tests need a complete external installation. Device tests must use
   disposable copies and silent, headless emulators (`-no-window -no-audio -no-snapshot`), closed afterward.
 - Do not commit game files, APKs, local SDKs, emulator images, user settings or signing keys.
-  `.local/` is reserved for ignored validation artifacts. Localization work is a separate next phase.
+  `.local/` is reserved for ignored validation artifacts.
+- Localization 1.1.0 work stays on `feature-localization` until explicitly approved for release/merge.
+  `--localization` accepts a prepared directory, never a ZIP. A new engine process requires a new writable run;
+  Activity resume does not. Keep original ZIPs and extracted package caches separate from writable run files.
+  Android keeps `--data` and `--user` pointed at the player's selected game folder.

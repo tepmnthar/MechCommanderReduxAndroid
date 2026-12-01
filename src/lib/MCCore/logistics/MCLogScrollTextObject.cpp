@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "gui/MCTextCodec.h"
 #include "logistics/MCLogScrollTextObject.h"
 #include "gui/MCGuiEvent.h"
 #include "gui/MCGuiFont.h"
@@ -104,7 +105,7 @@ auto LogScrollTabHandleEvent(MCGuiObject& tab, MCGuiEvent& event) -> void
 
 auto MCLogScrollTextObject::LineHeight() const -> int32_t
 {
-    return Fonts[0][FontIndex]->Height() + 4;
+    return Fonts[0][FontIndex]->Height(Text) + 4;
 }
 
 auto MCLogScrollTextObject::Init(int32_t xPos, int32_t yPos, int32_t width, int32_t height, std::string_view newText)
@@ -355,42 +356,16 @@ auto MCLogScrollTextObject::PrintWrapped(std::string_view text, uint8_t color, i
 
     for (;;)
     {
-        std::shared_ptr<MCGuiFont> font = Fonts[0][FontIndex];
-        std::string_view piece = text;
-        size_t split = std::string_view::npos;
-
-        if (font->Width(text) > wrapWidth - 6)
+        const auto& font = Fonts[0][FontIndex];
+        const int fit = font->CharactersToWidth(text, wrapWidth - 6, true);
+        if (fit < 0 || static_cast<size_t>(fit) == text.size())
         {
-            // Cut at the last space, then earlier spaces until the piece fits; a first word too wide takes the rest.
-            split = text.rfind(' ');
-
-            if (split != std::string_view::npos)
-            {
-                piece = text.substr(0, split);
-
-                while (font->Width(piece) > wrapWidth - 6)
-                {
-                    split = piece.rfind(' ');
-
-                    if (split == std::string_view::npos)
-                    {
-                        piece = text;
-                        break;
-                    }
-
-                    piece = piece.substr(0, split);
-                }
-            }
-        }
-
-        Print(piece, color);
-
-        if (split == std::string_view::npos)
-        {
+            Print(text, color);
             return;
         }
-
-        text = text.substr(split + 1);
+        const size_t cut = static_cast<size_t>(fit);
+        Print(text.substr(0, cut), color);
+        text.remove_prefix(cut + (text[cut] == ' ' ? 1 : 0));
     }
 }
 

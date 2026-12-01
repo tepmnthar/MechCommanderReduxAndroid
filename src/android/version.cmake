@@ -2,9 +2,10 @@
 # Works from a source archive without Git or the desktop .NET versioning tool.
 file(READ "${REPO_DIR}/version.json" metadata)
 string(JSON version GET "${metadata}" version)
-if(NOT version MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+$")
-  message(FATAL_ERROR "version.json must contain a major.minor.patch release version")
+if(NOT version MATCHES "^([0-9]+\\.[0-9]+\\.[0-9]+)(-preview\\.[0-9]+)?$")
+  message(FATAL_ERROR "version.json must contain major.minor.patch with an optional -preview.N suffix")
 endif()
+set(numeric_version "${CMAKE_MATCH_1}")
 set(commit "unknown")
 find_program(GIT git)
 if(GIT)
@@ -14,10 +15,10 @@ if(GIT)
     set(commit "${revision}")
   endif()
 endif()
-string(REPLACE "." "," commas "${version}.0")
+string(REPLACE "." "," commas "${numeric_version}.0")
 set(header "// Generated from version.json. Do not edit.
 #pragma once
-#define MC_VERSION \"${version}.0\"
+#define MC_VERSION \"${numeric_version}.0\"
 #define MC_VERSION_COMMAS ${commas}
 #define MC_VERSION_SEMVER \"${version}\"
 #define MC_VERSION_COMMIT \"${commit}\"

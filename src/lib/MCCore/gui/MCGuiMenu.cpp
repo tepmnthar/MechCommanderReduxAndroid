@@ -28,7 +28,7 @@ auto MCGuiMenu::Init(int32_t xPos, int32_t yPos, int32_t width, int32_t height, 
     Font = WhiteFont;
     SetBackColor(0);
     MoveTo(xPos, yPos);
-    ItemHeight = Font->Height() + 8;
+    ItemHeight = Font->Height(std::string_view{}) + 8;
     HasLetters = false;
     RightAligned = false;
     return 0;
@@ -121,7 +121,7 @@ auto MCGuiMenu::Draw() -> void
 
 auto MCGuiMenu::ResizeMenu() -> void
 {
-    const int32_t menuHeight = (Font->Height() + 8) * NumItems();
+    const int32_t menuHeight = (Font->Height(std::string_view{}) + 8) * NumItems();
     int32_t menuWidth = 0;
 
     // Each item a quarter wider than its text.

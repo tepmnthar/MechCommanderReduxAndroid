@@ -71,6 +71,7 @@ public:
     bool Centered = false;
 
 private:
+    void CheckWrapWidth(int nextWidth, bool wide);
     /// <summary>The buffer's character <paramref name="index"/> (0 past its end).</summary>
     char At(int32_t index) const;
     /// <summary>Sets the buffer's character <paramref name="index"/>, growing it as needed.</summary>

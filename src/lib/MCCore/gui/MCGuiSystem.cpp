@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "gui/MCBitmapFont.h"
 #include "gui/MCGuiSystem.h"
 #include "color/MCPalette.h"
 #include "engine/MCFont.h"
@@ -120,6 +121,7 @@ auto MCGuiSystem::MakeScreen(int32_t width, int32_t height) -> void
 
 auto MCGuiSystem::LoadFonts() -> void
 {
+    MCBitmapFont::Load();
     // Row = colour, column = small, medium, large (see Fonts).
     struct FontFile
     {

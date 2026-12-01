@@ -31,7 +31,7 @@ auto MCGuiListBox::Init(int32_t xPos, int32_t yPos, int32_t width, int32_t heigh
     }
 
     ItemFont = GreyFont;
-    ItemHeight = ItemFont->Height() + 8;
+    ItemHeight = ItemFont->Height(std::string_view{}) + 8;
 
     if (const int32_t partLine = height % ItemHeight; partLine != 0)
     {
@@ -284,7 +284,7 @@ auto MCGuiListBox::AddItem(std::string_view text) -> void
     if (ScrollBar == nullptr)
     {
         // No scroll bar: the box grows to show every line.
-        Resize(Width(), (ItemFont->Height() + 8) * NumItems());
+        Resize(Width(), (ItemFont->Height(std::string_view{}) + 8) * NumItems());
     }
     else
     {

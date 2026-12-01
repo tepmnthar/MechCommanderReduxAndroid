@@ -118,8 +118,9 @@ auto MCMechInventoryBlock::OfferSale(const std::shared_ptr<MCLogMech>& mech, con
         return;
     }
 
-    std::string title =
-        std::format("{:.0f} Ton {} 'Mech", mech->CurTonnage, LoadGameString(WeightClassString(mech->CurTonnage), 0xfe));
+    const std::string weightClass = LoadGameString(WeightClassString(mech->CurTonnage), 0xfe);
+    const std::string title = MCFormatPrintf(LoadGameString(0x4e, 0xfe), static_cast<double>(mech->CurTonnage),
+                                             weightClass.c_str());
     mech->CalcMechCost(false);
     int32_t price = SalePrice(mech->ResourcePoints);
     // The dialog shows a copy of the diagram over the store's colour.

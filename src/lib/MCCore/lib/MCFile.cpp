@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Localization.h"
 #include "lib/MCFile.h"
 #include "lib/MCFastFileSet.h"
 #include "lib/MCPacketFile.h"
@@ -65,6 +66,14 @@ void MCFile::CloseIfOrphaned()
 
 int32_t MCFile::Open(std::string_view fileName, MCFileMode mode)
 {
+    if (mode == MCFileMode::Read)
+    {
+        if (const auto pack = mcloc::Active(); pack && pack->Hidden(fileName))
+        {
+            Close();
+            return FILE_NOT_FOUND;
+        }
+    }
     _FileName = fileName;
     _FileMode = mode;
 
@@ -121,6 +130,15 @@ int32_t MCFile::Open(MCFile& parent, uint32_t length)
 
 int32_t MCFile::OpenChild(MCFile& parent, uint32_t length, bool readWhole)
 {
+    // Both raw child views and unpacked packet reads use the same package mapping.
+    if (parent._FileMode == MCFileMode::Read && parent.GetFileClass() == MCFileClass::Packet)
+    {
+        const auto& packets = static_cast<MCPacketFile&>(parent);
+        if (packets.GetCurrentPacket() >= 0)
+            if (const auto pack = mcloc::Active())
+                if (const auto localized = pack->Packet(parent.GetFilename(), static_cast<uint32_t>(packets.GetCurrentPacket())))
+                    return Open(MCFileSystem::ToUtf8(*localized));
+    }
     _IsChild = true;
     _ParentState = parent._State;
 

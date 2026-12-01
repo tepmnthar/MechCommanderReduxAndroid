@@ -1,4 +1,6 @@
 #include "stdafx.h"
+#include "Localization.h"
+#include "platform/MCFileSystem.h"
 #include "lib/MCPacketFile.h"
 #include "lib/MCFatal.h"
 #include "lib/MCLz.h"
@@ -197,6 +199,16 @@ int32_t MCPacketFile::ReadPacket(int32_t packet, std::span<uint8_t> buffer)
         return 0;
     }
 
+    if (_FileMode == MCFileMode::Read && _CurrentPacket >= 0)
+    {
+        if (const auto pack = mcloc::Active())
+            if (const auto localized = pack->Packet(GetFilename(), static_cast<uint32_t>(_CurrentPacket)))
+            {
+                MCFile file;
+                return file.Open(MCFileSystem::ToUtf8(*localized)) == NO_ERR ? file.Read(buffer) : 0;
+            }
+    }
+
     switch (_PacketType)
     {
         case MCPacketStorage::Raw:
@@ -228,6 +240,20 @@ int32_t MCPacketFile::SeekPacket(int32_t packet)
     if (packet < 0)
     {
         return PacketOutOfRange;
+    }
+
+    if (_FileMode == MCFileMode::Read && packet < _NumPackets)
+    {
+        if (const auto pack = mcloc::Active())
+            if (const auto localized = pack->Packet(GetFilename(), static_cast<uint32_t>(packet)))
+            {
+                MCFile file;
+                if (file.Open(MCFileSystem::ToUtf8(*localized)) != NO_ERR) return PacketOutOfRange;
+                _CurrentPacket = packet;
+                _PacketType = MCPacketStorage::Raw;
+                _PacketSize = _PacketUnpackedSize = static_cast<int32_t>(file.FileSize());
+                return NO_ERR;
+            }
     }
 
     const int32_t offset = ReadPacketOffset(packet, _PacketType);

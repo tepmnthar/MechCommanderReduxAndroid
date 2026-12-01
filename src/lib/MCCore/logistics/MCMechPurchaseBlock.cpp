@@ -234,8 +234,9 @@ auto MCMechPurchaseBlock::HandleEvent(MCGuiEvent& event) -> void
             }
 
             PlayLogSound(0x34);
-            std::string title = std::format("{:.0f} Ton {} 'Mech", data.CurTonnage,
-                                            LoadGameString(WeightClassString(data.CurTonnage), 0xfe));
+            const std::string weightClass = LoadGameString(WeightClassString(data.CurTonnage), 0xfe);
+            const std::string title = MCFormatPrintf(LoadGameString(0x4e, 0xfe), static_cast<double>(data.CurTonnage),
+                                                     weightClass.c_str());
             OpenPurchaseDialog(0, data.Cost, MaxPurchase(data.NumAvailable), data.Name, title,
                                MCOptionalOf(DiagramPort),
                                [weak = _PurMech](int32_t result, int32_t quantity)

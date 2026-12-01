@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "gui/MCTextCodec.h"
 #include "gui/MCGuiConsole.h"
 #include "gui/MCGuiFont.h"
 #include "gui/MCGuiSystem.h"
@@ -151,16 +152,22 @@ auto MCGuiConsole::HandleEvent(MCGuiEvent& event) -> void
             {
                 if (!Text.empty())
                 {
-                    Text.pop_back();
+                    Text.resize(MCText::Prefix(Text, Text.size() - 1));
                 }
 
                 CursorVisible = true;
             }
-            else if (Text.size() < MaxLength && IsConsoleCharacter(key) &&
-                     WhiteFont->Width(std::string(Prompt) + Text + static_cast<char>(key)) + 2 * TextMargin < Width())
+            else if (event.TextScalar || IsConsoleCharacter(key))
             {
-                Text.push_back(static_cast<char>(key));
-                CursorVisible = true;
+                std::string letter;
+                if (event.TextScalar) MCText::Append(letter, event.TextScalar);
+                else letter.push_back(static_cast<char>(key));
+                if (Text.size() + letter.size() <= MaxLength &&
+                    WhiteFont->Width(std::string(Prompt) + Text + letter) + 2 * TextMargin < Width())
+                {
+                    Text += letter;
+                    CursorVisible = true;
+                }
             }
             break;
         }

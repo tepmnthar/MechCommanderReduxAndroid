@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "gui/MCTextCodec.h"
 #include "logistics/MCSmuti.h"
 #include "gui/MCGuiFont.h"
 #include "gui/MCGuiGlobals.h"
@@ -107,9 +108,12 @@ auto MCSmuti::Process(std::string_view text, MCOptionalRef<MCGuiPort> port, int3
         {
             if (c > 0x1f)
             {
-                CheckWrap(c);
-                append(c);
-                CurX += Font->Width(c);
+                const auto rest = text.substr(static_cast<size_t>(p));
+                const auto letter = rest.substr(0, MCText::Next(rest).Bytes);
+                CheckWrapWidth(Font->Width(letter), letter.size() > 1);
+                for (char byte : letter) append(static_cast<uint8_t>(byte));
+                CurX += Font->Width(letter);
+                p += static_cast<ptrdiff_t>(letter.size() - 1);
             }
 
             continue;
@@ -153,6 +157,30 @@ auto MCSmuti::Process(std::string_view text, MCOptionalRef<MCGuiPort> port, int3
                     }
 
                     c = at(++p);
+
+                    // A UTF-8 centred segment may take multiple physical lines.
+                    const auto tail = text.substr(static_cast<size_t>(p));
+                    const auto segment = tail.substr(0, tail.find('%'));
+                    if (MCText::HasWide(segment))
+                    {
+                        auto remaining = segment;
+                        while (!remaining.empty())
+                        {
+                            size_t fit = static_cast<size_t>(Font->CharactersToWidth(remaining, Width, false));
+                            if (!fit) fit = MCText::Next(remaining).Bytes;
+                            const auto line = remaining.substr(0, fit);
+                            const int w = Font->Width(line);
+                            const int x = std::max(0, (Width - w) / 2);
+                            if (Port) Font->WriteString(Port->get().Frame(), x, CurY, line);
+                            CurX = x + w;
+                            remaining.remove_prefix(fit);
+                            if (!remaining.empty()) CurY += Font->Height() + 1;
+                        }
+                        p += static_cast<ptrdiff_t>(segment.size());
+                        again = at(p) == '%';
+                        finished = !again;
+                        break;
+                    }
 
                     while (c != '%' && c != 0 && static_cast<int32_t>(centerText.size()) != MaxCenteredLength)
                     {
@@ -357,11 +385,28 @@ auto MCSmuti::Process(std::string_view text, MCOptionalRef<MCGuiPort> port, int3
 
 auto MCSmuti::CheckWrap(uint8_t nextChar) -> void
 {
-    if (Width > Font->Width(nextChar) + LineStartX + CurX)
+    CheckWrapWidth(Font->Width(nextChar), false);
+}
+
+auto MCSmuti::CheckWrapWidth(int nextWidth, bool wide) -> void
+{
+    if (Width > nextWidth + LineStartX + CurX)
     {
         return;
     }
 
+    const auto line = Line().substr(0, static_cast<size_t>(LineLength));
+    if (wide || MCText::HasWide(line))
+    {
+        if (LineLength != 0 || LineStartX != 0)
+        {
+            WriteLine(LineStartX);
+            Put(0, 0);
+            CurX = LineLength = LineStartX = 0;
+            CurY += Font->Height() + 1;
+        }
+        return;
+    }
     // Breaks at the last space (never at index 0); with none, the last character moves one right and the split
     // falls just before it.
     int32_t split = LineLength;

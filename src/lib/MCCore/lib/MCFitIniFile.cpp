@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "gui/MCTextCodec.h"
 #include "lib/MCFitIniFile.h"
 
 namespace
@@ -438,7 +439,9 @@ int32_t MCFitIniFile::ReadIdString(std::string_view varName, std::span<char> res
 
     if (text->size() >= result.size())
     {
-        std::copy_n(text->begin(), result.size(), result.begin());
+        const size_t count = MCText::Prefix(*text, result.size());
+        std::copy_n(text->begin(), count, result.begin());
+        if (count < result.size()) result[count] = 0;
         return BUFFER_TOO_SMALL;
     }
 

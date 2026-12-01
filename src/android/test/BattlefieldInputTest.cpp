@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "BattlefieldCommands.h"
 #include "TouchInput.h"
+#include "Localization.h"
 #include "MCTest.h"
 #include "TestGame.h"
 #include "ScreenInput.h"
@@ -47,6 +48,17 @@ struct Orders : MCOrderSink {
 };
 
 void start(int mission) {
+    if (const auto zip = MCTest::Option("localization")) {
+        const auto work = MCTest::Option("work");
+        REQUIRE(work);
+        std::string error;
+        auto package = mcloc::Package::Import(std::filesystem::u8path(*zip),
+            std::filesystem::u8path(*work) / "packages", error);
+        REQUIRE(package);
+        auto run = package->PrepareRun(std::filesystem::u8path(*work) / "runs", error);
+        REQUIRE(run);
+        REQUIRE(mcloc::ActivatePrepared(run->Root(), error));
+    }
     REQUIRE(SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "dummy", SDL_HINT_OVERRIDE));
     REQUIRE(SDL_SetHintWithPriority(SDL_HINT_AUDIO_DRIVER, "dummy", SDL_HINT_OVERRIDE));
     REQUIRE(MCTestGame::Available());
