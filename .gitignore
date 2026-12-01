@@ -161,4 +161,7 @@ dist/
 *.aab
 *.keystore
 *.jks
+*.p12
+*.pfx
+release-signing*.json
 keystore.properties

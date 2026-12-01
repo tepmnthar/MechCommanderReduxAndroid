@@ -52,10 +52,11 @@ def main():
                 check_references(item)
     check_references(layout)
     tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).decode().split('\0')
-    forbidden = {'.fst', '.pak', '.pkk', '.mpk', '.smk', '.sav', '.rar', '.apk', '.aab', '.keystore', '.jks'}
+    forbidden = {'.fst', '.pak', '.pkk', '.mpk', '.smk', '.sav', '.rar', '.apk', '.aab', '.keystore', '.jks', '.p12', '.pfx'}
     for name in filter(None, tracked):
         assert Path(name).suffix.lower() not in forbidden, 'Local/game artifact tracked: ' + name
         assert Path(name).name.lower() not in {'mcx.exe', 'local.properties', 'keystore.properties'}, name
+        assert not Path(name).match('release-signing*.json'), 'Private signing configuration tracked: ' + name
     for path in (ANDROID / 'app/src/main/java').rglob('*.java'):
         text = path.read_text()
         assert '/Users/' not in text and 'org.mechcommander.redux.test' not in text, path

@@ -1,0 +1,72 @@
+import groovy.json.JsonOutput
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.Property
+
+// Export via AGP's public artifact API; preserve Studio's own outputs and metadata.
+abstract class ExportMcgApk extends DefaultTask {
+    @InputDirectory @PathSensitive(PathSensitivity.RELATIVE)
+    abstract DirectoryProperty getApkDirectory()
+    // Supplied by the Android plugin, whose classes are not on an applied script's classpath.
+    @Internal abstract Property<Object> getArtifactLoader()
+    @Input abstract Property<String> getAbi()
+    @Input abstract Property<Boolean> getSignedApk()
+    @OutputFile abstract RegularFileProperty getApkFile()
+    @OutputFile abstract RegularFileProperty getChecksumFile()
+    @OutputFile abstract RegularFileProperty getMetadataFile()
+
+    @TaskAction void export() {
+        def built = artifactLoader.get().load(apkDirectory.get())
+        if (built == null || built.elements.size() != 1) {
+            throw new GradleException('Expected one standalone APK for this variant')
+        }
+        def artifact = built.elements.first()
+        def target = apkFile.get().asFile
+        target.parentFile.mkdirs()
+        Files.copy(new File(artifact.outputFile).toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        def digest = MessageDigest.getInstance('SHA-256')
+        target.withInputStream { stream ->
+            byte[] buffer = new byte[65536]
+            int count
+            while ((count = stream.read(buffer)) != -1) digest.update(buffer, 0, count)
+        }
+        def sha256 = digest.digest().encodeHex().toString()
+        checksumFile.get().asFile.setText("${sha256}  ${target.name}\n", 'UTF-8')
+        metadataFile.get().asFile.setText(JsonOutput.prettyPrint(JsonOutput.toJson([
+            package: built.applicationId, version: artifact.versionName,
+            versionCode: artifact.versionCode, nativeAbi: abi.get(), variant: built.variantName,
+            signed: signedApk.get(), bytes: target.length(), sha256: sha256
+        ])) + '\n', 'UTF-8')
+        logger.lifecycle("Exported ${target.name}")
+    }
+}
+
+def prefix = providers.gradleProperty('mcgArtifactName').get()
+def abi = providers.gradleProperty('mcgAbi').get()
+def architecture = ['arm64-v8a': 'arm64', 'armeabi-v7a': 'armv7'][abi] ?: abi
+def destination = providers.gradleProperty('mcgDistDir').orNull
+def exportDirectory = destination ? rootProject.file(destination) : rootProject.file('../../dist')
+if (!(prefix ==~ /[A-Za-z0-9][A-Za-z0-9._-]*/)) {
+    throw new GradleException('mcgArtifactName must be a filename-safe project name')
+}
+
+ext.exportMcgApkFor = { variant, apkArtifact ->
+    def signed = android.buildTypes.getByName(variant.buildType).signingConfig != null
+    def name = variant.outputs.first().versionName.map { version ->
+        "${prefix}-${architecture}-${version}-${variant.name}${signed ? '' : '-unsigned'}.apk"
+    }
+    def exportTask = tasks.register("export${variant.name.capitalize()}Apk", ExportMcgApk) {
+        artifactLoader.set(variant.artifacts.getBuiltArtifactsLoader())
+        getAbi().set(abi)
+        signedApk.set(signed)
+        apkFile.fileProvider(name.map { new File(exportDirectory, it) })
+        checksumFile.fileProvider(name.map { new File(exportDirectory, it + '.sha256') })
+        metadataFile.fileProvider(name.map { new File(exportDirectory, it + '.json') })
+    }
+    // assembleDebug/assembleRelease automatically export after successful packaging.
+    variant.artifacts.use(exportTask).wiredWith { task -> task.apkDirectory }
+            .toListenTo(apkArtifact)
+}

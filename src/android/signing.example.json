@@ -1,0 +1,6 @@
+{
+  "MCG_KEYSTORE": "/absolute/path/to/your-release.p12",
+  "MCG_KEYSTORE_PASSWORD": "replace-with-your-keystore-password",
+  "MCG_KEY_ALIAS": "your-release-alias",
+  "MCG_KEY_PASSWORD": "replace-with-your-key-password"
+}

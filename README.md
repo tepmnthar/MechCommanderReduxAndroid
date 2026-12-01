@@ -4,7 +4,7 @@ An Android port of [MechCommander Redux](https://github.com/RevenantBob/MechComm
 with touch gestures, configurable battlefield buttons and Android settings.
 Based on Redux commit `b0ada64b23fc8d1bffd6d218135c7adac124415e`.
 
-Version **1.0.0** · Android **8.0+** · **ARM64**
+Android **8.0+** · **ARM64** · Version defined in [`version.json`](version.json).
 
 Game files are **not included**. Select your own complete MechCommander Gold folder
 (the folder containing `MCX.EXE`) in **Port settings → Game files**.
@@ -28,14 +28,20 @@ Android Studio can also open `src/android`; `local.properties` may specify `sdk.
 The Gradle Wrapper downloads Gradle **9.1.0**; Android Gradle Plugin **9.0.1** is fetched automatically.
 SDL and the other native source dependencies are included. No game data or .NET SDK is needed to build.
 
-| Build | Application ID | Output under `src/android/app/build/outputs/apk/` |
-|---|---|---|
-| Debug | `org.mcg.redux.test` | `debug/app-debug.apk` |
-| Release | `org.mcg.redux` | `release/app-release-unsigned.apk` without signing configuration |
+Each build automatically exports its APK, SHA-256 checksum and JSON metadata to `dist/` at the repository root.
+Names use the project, architecture, version and build type; no feature names or manual renaming.
 
-Use `./gradlew :app:assembleRelease` for Release. To sign it, provide all four environment variables:
-`MCG_KEYSTORE` (an absolute path), `MCG_KEYSTORE_PASSWORD`, `MCG_KEY_ALIAS`, and `MCG_KEY_PASSWORD`.
-The signed output is `release/app-release.apk`. Keep keys and passwords outside the repository.
+| Build | Application ID | APK in `dist/` |
+|---|---|---|
+| Debug | `org.mcg.redux.test` | `MechCommander-Gold-arm64-<version>-debug.apk` |
+| Release | `org.mcg.redux` | `MechCommander-Gold-arm64-<version>-release.apk` when signed |
+
+Use `./gradlew :app:assembleRelease` for Release. Without signing configuration, its name ends in
+`-release-unsigned.apk` and it cannot be installed. To sign, copy [signing.example.json](src/android/signing.example.json)
+outside the repository, fill in your existing key's values, and set `MCG_SIGNING_CONFIG` to that file's path.
+Alternatively, supply all four variables: `MCG_KEYSTORE` (an absolute path), `MCG_KEYSTORE_PASSWORD`,
+`MCG_KEY_ALIAS`, and `MCG_KEY_PASSWORD`. Builds never generate a new release key.
+Keep the key and passwords private and backed up; future updates must use the same signing identity.
 
 Debug and Release install separately. These IDs also differ from the old v10 test package;
 select the existing external game folder to reuse its saves.
@@ -43,6 +49,7 @@ select the existing external game folder to reuse its saves.
 ## Development
 
 `python3 scripts/android/check.py` checks the source contracts without game data.
+`python3 scripts/android/verify-apk.py --distribution dist/<file>.apk` checks an exported package and its sidecars.
 On macOS, with CMake, Ninja and a C++23-capable Xcode toolchain installed, run
 `python3 scripts/android/test-input.py --game /path/to/complete-game` for silent, offscreen input tests.
 Android device tools and the input-state notes are in `src/android` and `scripts/android`.
