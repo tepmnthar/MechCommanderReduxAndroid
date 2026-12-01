@@ -75,7 +75,7 @@ public final class PortSettingsActivity extends Activity {
 
     private void refreshFiles() {
         if (filesPage == null) return;
-        String root = PortSettings.preferences(this).getString(PrepareActivity.ROOT, "");
+        String root = PortSettings.preferences(this).getString(PortSettings.GAME_ROOT, "");
         TextView current = filesPage.findViewById(R.id.current_folder);
         current.setText(root);
         current.setVisibility(root.isEmpty() ? View.GONE : View.VISIBLE);
@@ -86,7 +86,7 @@ public final class PortSettingsActivity extends Activity {
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         if (request == PICK_FOLDER && result == RESULT_OK && data != null) {
-            PortSettings.preferences(this).edit().putString(PrepareActivity.ROOT, data.getStringExtra("folder")).apply();
+            PortSettings.preferences(this).edit().putString(PortSettings.GAME_ROOT, data.getStringExtra("folder")).apply();
             refreshFiles();
         }
     }

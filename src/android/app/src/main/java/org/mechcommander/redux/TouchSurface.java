@@ -1,5 +1,7 @@
 package org.mechcommander.redux;
 
+import static org.mechcommander.redux.TouchActions.*;
+
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
@@ -14,11 +16,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /** Only fingers enter this recognizer. SDL keeps its existing mouse, pen and keyboard paths. */
 final class TouchSurface extends SDLSurface {
     private enum State { IDLE, AIM, MOVED, LEFT, CHORD, RIGHT, PAN, DRAIN }
-    private static final int BEGIN = 0, MOVE = 1, LEFT_DOWN = 2, LEFT_UP = 3,
-            RIGHT_DOWN = 4, RIGHT_UP = 5, SCROLL = 6, END = 7, MOUSE = 8, CANCEL = 9,
-            TAP = 10, DOUBLE_TAP = 11, ESCAPE = 12, PAUSE_ABORT = 13, PAUSE_RESUME = 14,
-            CHORD_BEGIN = 15, CHORD_TAP = 16, DRAG_THRESHOLD = 17,
-            POINTER_BEGIN = 18, POINTER_MOVE = 19, POINTER_END = 20;
     private static final int RIGHT_HOLD_MS = 200;
     private final AtomicBoolean sceneChanged = new AtomicBoolean();
     private final Handler timer = new Handler(Looper.getMainLooper());

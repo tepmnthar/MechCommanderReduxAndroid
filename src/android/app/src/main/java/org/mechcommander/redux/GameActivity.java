@@ -213,16 +213,13 @@ public final class GameActivity extends SDLActivity {
         super.onResume();
         resumed = true;
         if (touch != null) {
-            Bundle settings = GameSettingsProvider.read(this);
-            boolean enabled = settings.getBoolean(PortSettings.TOUCH_ENABLED, true);
-            touch.setTouchEnabled(enabled);
-            boolean showButtons = settings.getBoolean(PortSettings.SHOW_BATTLEFIELD_BUTTONS, true);
-            overlay.configure(showButtons, settings.getString(PortSettings.BUTTON_LAYOUT, PortSettings.DEFAULT_LAYOUT),
-                    settings.getInt(PortSettings.OPACITY, 100) / 100f);
+            PortSettingsSnapshot settings = GameSettingsProvider.read(this);
+            touch.setTouchEnabled(settings.touchEnabled);
+            overlay.configure(settings.showButtons, settings.buttonLayout, settings.opacityPercent / 100f);
             overlay.foreground(hasWindowFocus());
-            touch.doubleTapInterval = settings.getInt("doubleTapInterval");
-            touch.holdDelay = settings.getInt("holdDelay");
-            setShowFps(settings.getBoolean(PortSettings.SHOW_FPS));
+            touch.doubleTapInterval = settings.doubleTapInterval;
+            touch.holdDelay = settings.holdDelay;
+            setShowFps(settings.showFps);
         }
     }
 
@@ -237,7 +234,7 @@ public final class GameActivity extends SDLActivity {
     @Override
     protected String[] getArguments() {
         // Android can restore this activity directly from Recents with an old launch intent.
-        String root = GameSettingsProvider.read(this).getString(PrepareActivity.ROOT);
+        String root = GameSettingsProvider.read(this).gameRoot;
         return new String[]{"--data", root, "--user", root, "-renderer", "software"};
     }
 

@@ -11,11 +11,9 @@ import java.util.List;
 
 /** Home-screen entry point. Only an explicit Start game from settings replaces a live session. */
 public final class PrepareActivity extends Activity {
-    static final String ROOT = "game.root";
-
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        String root = PortSettings.preferences(this).getString(ROOT, "");
+        String root = PortSettings.preferences(this).getString(PortSettings.GAME_ROOT, "");
         if (root.isEmpty()) {
             startActivity(new Intent(this, PortSettingsActivity.class).putExtra("gameFiles", true));
         } else {

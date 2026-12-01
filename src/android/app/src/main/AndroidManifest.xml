@@ -17,7 +17,7 @@
             </intent-filter>
         </activity>
         <activity android:name=".PortSettingsActivity" android:label="@string/port_settings"
-            android:taskAffinity="org.mechcommander.redux.test.settings"
+            android:taskAffinity="${applicationId}.settings"
             android:excludeFromRecents="true" android:exported="true" android:screenOrientation="sensorLandscape" />
         <activity android:name=".FolderPickerActivity" android:exported="false" android:screenOrientation="sensorLandscape"/>
         <provider android:name=".GameSettingsProvider" android:authorities="${applicationId}.gameSettings" android:exported="false"/>

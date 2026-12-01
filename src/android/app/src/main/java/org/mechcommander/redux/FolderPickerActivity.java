@@ -62,7 +62,7 @@ public final class FolderPickerActivity extends Activity {
             setResult(RESULT_OK, new Intent().putExtra("folder", folder.getAbsolutePath()));
             finish();
         });
-        String initial = state == null ? PortSettings.preferences(this).getString(PrepareActivity.ROOT, primary.getPath())
+        String initial = state == null ? PortSettings.preferences(this).getString(PortSettings.GAME_ROOT, primary.getPath())
                 : state.getString("folder");
         browse(initial == null ? null : new File(initial));
     }

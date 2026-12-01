@@ -21,12 +21,15 @@ final class PortSettings {
     private static final int TAP_MAX = 600;
     private static final String SYSTEM_TAP = "touch.doubleTap.system", CUSTOM_TAP = "touch.doubleTap.ms";
 
+    static final String GAME_ROOT = "game.root";
     static final String TOUCH_ENABLED = "touch.enabled";
     static final String SHOW_BATTLEFIELD_BUTTONS = "touch.showBattlefieldButtons";
     static final String OPACITY = "overlay.opacityPercent";
     static final String BUTTON_LAYOUT = "touch.buttonLayout";
     static final String DEFAULT_LAYOUT = "full";
     static final String SHOW_FPS = "display.fps";
+    static final boolean DEFAULT_TOUCH_ENABLED = true, DEFAULT_SHOW_BUTTONS = true, DEFAULT_SHOW_FPS = false;
+    static final int DEFAULT_OPACITY = 100;
     private static final String ON_MOVEMENT = "touch.hold.onMovement";
 
     static SharedPreferences preferences(Context context) {
@@ -132,7 +135,7 @@ final class PortSettings {
     private static void bindDisplay(View page) {
         SharedPreferences prefs = preferences(page.getContext());
         android.widget.Switch toggle = page.findViewById(R.id.show_fps);
-        toggle.setChecked(prefs.getBoolean(SHOW_FPS, false));
+        toggle.setChecked(prefs.getBoolean(SHOW_FPS, DEFAULT_SHOW_FPS));
         toggle.setOnCheckedChangeListener((button, enabled) -> prefs.edit().putBoolean(SHOW_FPS, enabled).apply());
     }
 
@@ -140,7 +143,7 @@ final class PortSettings {
         Context context = page.getContext();
         SharedPreferences prefs = preferences(context);
         android.widget.Switch toggle = page.findViewById(R.id.touch_enabled);
-        toggle.setChecked(prefs.getBoolean(TOUCH_ENABLED, true));
+        toggle.setChecked(prefs.getBoolean(TOUCH_ENABLED, DEFAULT_TOUCH_ENABLED));
         View holdOptions = page.findViewById(R.id.hold_options);
         RadioGroup mode = page.findViewById(R.id.delay_mode);
         SeekBar slider = page.findViewById(R.id.delay);
@@ -181,7 +184,7 @@ final class PortSettings {
         Context context = page.getContext();
         SharedPreferences prefs = preferences(context);
         android.widget.Switch showButtons = page.findViewById(R.id.show_battlefield_buttons);
-        showButtons.setChecked(prefs.getBoolean(SHOW_BATTLEFIELD_BUTTONS, true));
+        showButtons.setChecked(prefs.getBoolean(SHOW_BATTLEFIELD_BUTTONS, DEFAULT_SHOW_BUTTONS));
         View layoutOptions = page.findViewById(R.id.button_layout_options);
         layoutOptions.setVisibility(showButtons.isChecked() ? View.VISIBLE : View.GONE);
         showButtons.setOnCheckedChangeListener((button, shown) -> {
@@ -196,7 +199,7 @@ final class PortSettings {
                 id == R.id.layout_basic ? "basic" : id == R.id.layout_advanced ? "advanced" : "full").apply());
         SeekBar opacity = page.findViewById(R.id.overlay_opacity_slider);
         TextView value = page.findViewById(R.id.opacity_value);
-        opacity.setProgress((prefs.getInt(OPACITY, 100) - 20) / 5);
+        opacity.setProgress((prefs.getInt(OPACITY, DEFAULT_OPACITY) - 20) / 5);
         Runnable refresh = () -> {
             float alpha = (20 + opacity.getProgress() * 5) / 100f;
             value.setText(String.format(java.util.Locale.getDefault(), "%.2f", alpha));

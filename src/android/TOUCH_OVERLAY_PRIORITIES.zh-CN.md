@@ -1,6 +1,6 @@
 # MCG 安卓版战场悬浮键优先级
 
-这份清单记录已确认的单人战役触屏操作优先级，供后续设计默认布局和自定义键库时使用。现有界面和手势以安卓 v6 为基准。表中列出 Redux 的原版 PC 键位预设，英文名称可供按钮命名时参考。玩家使用 Laptop 预设或自定义键位时，实际按键可能不同。
+这份清单记录已确认的单人战役触屏操作优先级，供后续设计默认布局和自定义键库时使用。现有界面和手势以安卓 1.0.0 为基准。表中列出 Redux 的原版 PC 键位预设，英文名称可供按钮命名时参考。玩家使用 Laptop 预设或自定义键位时，实际按键可能不同。
 
 ## 必备
 
@@ -52,4 +52,4 @@
 
 查看资料、省弹药和最佳射程等一次性命令在下一次完整左击时使用，再点原按钮可以取消。双指轻点取消普通待用命令；省弹药（E）和最佳射程（O）保留待用状态，双指继续下传原生右键。双指平移保留待用命令。界面从游戏线程的完整快照读取待用命令与原生移动、攻击、支援高亮；只显示结果，不预测或切换原生状态。Basic、Advanced 和 Full 都提供编组与选队两行，四个二级菜单仅在 Full 显示。双指优先关闭已展开的菜单。收起或关闭面板会清理处理层待用命令和持有的键，不主动清除原生面板状态。收起时保留 Show 和小手。按住小手拖动可移动游戏光标，松手后隐藏。
 
-核对依据包括 [MCG 操作指南与键盘图](https://www.moddb.com/games/mechcommander-gold/tutorials/mechcommander-manual-controlling-mechs-keyboard-layout)、[Redux 键位表](../lib/MCCore/iface/MCKeyBindings.cpp)、[战场按键处理](../lib/MCCore/iface/MCTacticalInterfaceKeys.cpp)、[原生命令面板](../lib/MCCore/terrain/MCTacticalMap.cpp)和 [v6 触摸教程](app/src/main/res/values/guide.xml)。
+核对依据包括 [MCG 操作指南与键盘图](https://www.moddb.com/games/mechcommander-gold/tutorials/mechcommander-manual-controlling-mechs-keyboard-layout)、[Redux 键位表](../lib/MCCore/iface/MCKeyBindings.cpp)、[战场按键处理](../lib/MCCore/iface/MCTacticalInterfaceKeys.cpp)、[原生命令面板](../lib/MCCore/terrain/MCTacticalMap.cpp)和 [触摸教程](app/src/main/res/values/guide.xml)。
