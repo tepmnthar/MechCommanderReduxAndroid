@@ -1,0 +1,5 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="10dp">
+    <TextView style="@style/SettingsHeading" android:text="@string/display" />
+    <Switch android:id="@+id/show_fps" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/show_fps" android:paddingEnd="8dp" style="@style/SettingsOption" />
+    <TextView style="@style/SettingsCopy" android:text="@string/fps_explanation" />
+</LinearLayout>

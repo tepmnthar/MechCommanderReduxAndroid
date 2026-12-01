@@ -1,0 +1,31 @@
+name: Android
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check source contracts
+        run: python3 scripts/android/check.py
+      - name: Install Android build dependencies
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
+      - name: Build both application IDs
+        working-directory: src/android
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleRelease
+      - name: Check exported packages
+        run: |
+          for apk in dist/*.apk; do
+            python3 scripts/android/verify-apk.py --distribution "$apk"
+          done

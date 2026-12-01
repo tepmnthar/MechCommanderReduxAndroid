@@ -220,6 +220,9 @@ std::expected<void, std::string> MCSdlPresenter::Present(const MCFrame& frame)
         SDL_RenderTexture(_Renderer.get(), _Texture.get(), &view, nullptr);
     }
 
+#ifdef __ANDROID__
+    _FrameCounter.Draw(*_Renderer.get(), shown.w, static_cast<float>(shown.h) / frame.View.h);
+#endif
     if (!SDL_RenderPresent(_Renderer.get()))
     {
         return std::unexpected(SdlError("SDL_RenderPresent"));

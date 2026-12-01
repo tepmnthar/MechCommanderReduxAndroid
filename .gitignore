@@ -152,3 +152,16 @@ $RECYCLE.BIN/
 # Python bytecode from scripts/
 __pycache__/
 *.pyc
+
+# Local verification, downloaded tools and build output for the Android port.
+.local/
+.work/
+dist/
+*.apk
+*.aab
+*.keystore
+*.jks
+*.p12
+*.pfx
+release-signing*.json
+keystore.properties

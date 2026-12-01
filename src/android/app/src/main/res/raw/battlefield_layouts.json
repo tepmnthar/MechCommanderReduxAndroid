@@ -1,0 +1,564 @@
+{
+  "version": 2,
+  "referenceShortEdge": 720,
+  "style": {
+    "gap": 8,
+    "pad": 12,
+    "gutter": 9,
+    "radius": 10,
+    "type": 14,
+    "icon": 23,
+    "drawerHeader": 38,
+    "drawerClose": 38,
+    "numberText": 19,
+    "fill": "#A720302B",
+    "stroke": "#ADFFFFFF",
+    "highlight": "#E6DCEDE5",
+    "drawerFill": "#F21D2925",
+    "pointerOffset": 54
+  },
+  "drawer": {
+    "edge": "right",
+    "offset": 24,
+    "fromBottom": 308,
+    "w": 480,
+    "rowHeight": 44,
+    "gap": 6,
+    "sectionHeight": 22
+  },
+  "groups": {
+    "multi": {
+      "kind": "keys",
+      "edge": "left",
+      "offset": 24,
+      "fromBottom": 146,
+      "w": 92,
+      "h": 62,
+      "shape": "key",
+      "commands": [
+        "battle_select_multiple_units"
+      ]
+    },
+    "stop": {
+      "kind": "keys",
+      "edge": "left",
+      "offset": 24,
+      "fromBottom": 76,
+      "w": 92,
+      "h": 62,
+      "shape": "key",
+      "commands": [
+        "battle_stop"
+      ]
+    },
+    "assign": {
+      "kind": "numbers",
+      "edge": "right",
+      "offset": 24,
+      "fromBottom": 196,
+      "w": 246,
+      "h": 46,
+      "commands": [
+        "battle_link_lance1",
+        "battle_link_lance2",
+        "battle_link_lance3",
+        "battle_link_lance4"
+      ],
+      "label": "overlay_link_lance",
+      "labelWidth": 54,
+      "leaderHint": true
+    },
+    "select": {
+      "kind": "numbers",
+      "edge": "right",
+      "offset": 24,
+      "fromBottom": 142,
+      "w": 246,
+      "h": 46,
+      "commands": [
+        "battle_select_lance1",
+        "battle_select_lance2",
+        "battle_select_lance3",
+        "battle_select_lance4"
+      ],
+      "label": "overlay_select_lance",
+      "labelWidth": 54,
+      "leaderHint": false
+    },
+    "movement": {
+      "kind": "keys",
+      "edge": "right",
+      "offset": 332,
+      "fromBottom": 76,
+      "w": 256,
+      "h": 58,
+      "commands": [
+        "battle_guard",
+        "battle_jump",
+        "battle_run"
+      ],
+      "shape": "symbol"
+    },
+    "menus": {
+      "kind": "menus",
+      "edge": "right",
+      "offset": 24,
+      "fromBottom": 250,
+      "h": 44,
+      "cell": 64
+    },
+    "waypoint": {
+      "kind": "keys",
+      "edge": "right",
+      "offset": 240,
+      "fromBottom": 74,
+      "w": 84,
+      "h": 62,
+      "commands": [
+        "battle_forced_order"
+      ],
+      "shape": "key"
+    },
+    "info": {
+      "kind": "keys",
+      "edge": "right",
+      "offset": 166,
+      "fromBottom": 74,
+      "w": 66,
+      "h": 62,
+      "commands": [
+        "battle_info"
+      ],
+      "shape": "key"
+    },
+    "visibility": {
+      "kind": "keys",
+      "edge": "right",
+      "offset": 94,
+      "fromBottom": 74,
+      "w": 64,
+      "h": 62,
+      "commands": [
+        "overlay_hide"
+      ],
+      "shape": "key",
+      "persistent": true
+    },
+    "pointer": {
+      "kind": "keys",
+      "edge": "right",
+      "offset": 24,
+      "fromBottom": 74,
+      "w": 62,
+      "h": 62,
+      "commands": [
+        "overlay_pointer"
+      ],
+      "shape": "key",
+      "persistent": true
+    },
+    "attack": {
+      "kind": "keys",
+      "edge": "right",
+      "offset": 272,
+      "fromBottom": 142,
+      "w": 316,
+      "h": 46,
+      "commands": [
+        "battle_attack_from_position",
+        "battle_attack_short_range",
+        "battle_attack_medium_range",
+        "battle_attack_long_range",
+        "battle_attack_conserving_ammo",
+        "battle_attack_optimal_range"
+      ],
+      "shape": "symbol"
+    },
+    "support": {
+      "kind": "keys",
+      "edge": "right",
+      "offset": 380,
+      "fromBottom": 196,
+      "w": 208,
+      "h": 46,
+      "commands": [
+        "battle_artillery1",
+        "battle_artillery2",
+        "battle_artillery3",
+        "battle_artillery4"
+      ],
+      "shape": "symbol"
+    }
+  },
+  "buttons": {
+    "battle_stop": {
+      "label": "overlay_stop",
+      "icon": "hud_stop",
+      "iconSize": 14
+    },
+    "battle_select_multiple_units": {
+      "label": "overlay_select_multiple_units",
+      "icon": "hud_multi",
+      "iconSize": 23
+    },
+    "battle_forced_order": {
+      "label": "overlay_forced_order",
+      "icon": "hud_way",
+      "iconSize": 23,
+      "drawerLabel": "overlay_walk"
+    },
+    "battle_info": {
+      "label": "overlay_info",
+      "icon": "hud_info",
+      "iconSize": 23
+    },
+    "battle_run": {
+      "label": "overlay_run",
+      "icon": "hud_run",
+      "iconSize": 46,
+      "iconHeight": 33
+    },
+    "battle_jump": {
+      "label": "overlay_jump",
+      "icon": "hud_jump",
+      "iconSize": 46,
+      "iconHeight": 33
+    },
+    "battle_guard": {
+      "label": "overlay_guard",
+      "icon": "hud_guard",
+      "iconSize": 46,
+      "iconHeight": 33
+    },
+    "battle_attack_from_position": {
+      "label": "overlay_attack_from_position",
+      "icon": "hud_c",
+      "iconSize": 33,
+      "iconHeight": 30
+    },
+    "battle_attack_short_range": {
+      "label": "overlay_attack_short_range",
+      "icon": "hud_s",
+      "iconSize": 33,
+      "iconHeight": 30
+    },
+    "battle_attack_medium_range": {
+      "label": "overlay_attack_medium_range",
+      "icon": "hud_m",
+      "iconSize": 33,
+      "iconHeight": 30
+    },
+    "battle_attack_long_range": {
+      "label": "overlay_attack_long_range",
+      "icon": "hud_l",
+      "iconSize": 33,
+      "iconHeight": 30
+    },
+    "battle_attack_conserving_ammo": {
+      "label": "overlay_attack_conserving_ammo",
+      "icon": "hud_e",
+      "iconSize": 33,
+      "iconHeight": 30
+    },
+    "battle_attack_optimal_range": {
+      "label": "overlay_attack_optimal_range",
+      "icon": "hud_o",
+      "iconSize": 33,
+      "iconHeight": 30
+    },
+    "battle_artillery1": {
+      "label": "overlay_artillery1",
+      "icon": "hud_small",
+      "iconSize": 29,
+      "iconHeight": 29
+    },
+    "battle_artillery2": {
+      "label": "overlay_artillery2",
+      "icon": "hud_large",
+      "iconSize": 29,
+      "iconHeight": 29
+    },
+    "battle_artillery3": {
+      "label": "overlay_artillery3",
+      "icon": "hud_probe",
+      "iconSize": 29,
+      "iconHeight": 29
+    },
+    "battle_artillery4": {
+      "label": "overlay_artillery4",
+      "icon": "hud_drone",
+      "iconSize": 29,
+      "iconHeight": 29
+    },
+    "battle_lay_mines": {
+      "label": "overlay_lay_mines"
+    },
+    "battle_power_up": {
+      "label": "overlay_power_up"
+    },
+    "battle_power_down": {
+      "label": "overlay_power_down"
+    },
+    "battle_eject": {
+      "label": "overlay_eject"
+    },
+    "battle_break_lances": {
+      "label": "overlay_break_lances"
+    },
+    "battle_select_visible": {
+      "label": "overlay_select_visible"
+    },
+    "battle_camera_follow": {
+      "label": "overlay_camera_follow"
+    },
+    "battle_zoom_in": {
+      "label": "overlay_zoom_in"
+    },
+    "battle_zoom_out": {
+      "label": "overlay_zoom_out"
+    },
+    "battle_aim_head": {
+      "label": "overlay_aim_head"
+    },
+    "battle_aim_center_torso": {
+      "label": "overlay_aim_center_torso"
+    },
+    "battle_aim_left_torso": {
+      "label": "overlay_aim_left_torso"
+    },
+    "battle_aim_right_torso": {
+      "label": "overlay_aim_right_torso"
+    },
+    "battle_aim_left_arm": {
+      "label": "overlay_aim_left_arm"
+    },
+    "battle_aim_right_arm": {
+      "label": "overlay_aim_right_arm"
+    },
+    "battle_aim_left_leg": {
+      "label": "overlay_aim_left_leg"
+    },
+    "battle_aim_right_leg": {
+      "label": "overlay_aim_right_leg"
+    },
+    "battle_forced_run": {
+      "label": "overlay_forced_run",
+      "drawerLabel": "overlay_run"
+    },
+    "battle_forced_jump": {
+      "label": "overlay_forced_jump",
+      "drawerLabel": "overlay_jump"
+    },
+    "battle_lay_mines_alternate": {
+      "label": "overlay_lay_mines_alternate",
+      "drawerLabel": "overlay_minelayer"
+    },
+    "battle_link_lance1": {
+      "label": "overlay_link_lance1"
+    },
+    "battle_link_lance2": {
+      "label": "overlay_link_lance2"
+    },
+    "battle_link_lance3": {
+      "label": "overlay_link_lance3"
+    },
+    "battle_link_lance4": {
+      "label": "overlay_link_lance4"
+    },
+    "battle_select_lance1": {
+      "label": "overlay_select_lance1"
+    },
+    "battle_select_lance2": {
+      "label": "overlay_select_lance2"
+    },
+    "battle_select_lance3": {
+      "label": "overlay_select_lance3"
+    },
+    "battle_select_lance4": {
+      "label": "overlay_select_lance4"
+    },
+    "battle_add_lance1": {
+      "label": "overlay_add_lance1"
+    },
+    "battle_add_lance2": {
+      "label": "overlay_add_lance2"
+    },
+    "battle_add_lance3": {
+      "label": "overlay_add_lance3"
+    },
+    "battle_add_lance4": {
+      "label": "overlay_add_lance4"
+    },
+    "overlay_hide": {
+      "label": "overlay_hide",
+      "icon": "hud_hide",
+      "iconSize": 19
+    },
+    "overlay_show": {
+      "label": "overlay_show",
+      "icon": "hud_show",
+      "iconSize": 19
+    },
+    "overlay_pointer": {
+      "label": "overlay_pointer",
+      "icon": "hud_pointer",
+      "iconSize": 28
+    }
+  },
+  "menus": {
+    "view": {
+      "label": "overlay_menu_view",
+      "pages": [
+        {
+          "id": "view",
+          "label": "overlay_page_view",
+          "columns": 4,
+          "commands": [
+            "battle_camera_follow",
+            "battle_zoom_in",
+            "battle_zoom_out"
+          ]
+        }
+      ]
+    },
+    "routes": {
+      "label": "overlay_menu_routes",
+      "pages": [
+        {
+          "id": "waypoints",
+          "label": "overlay_page_waypoints",
+          "columns": 4,
+          "commands": [
+            "battle_forced_order",
+            "battle_forced_run",
+            "battle_forced_jump",
+            "battle_lay_mines_alternate"
+          ]
+        }
+      ]
+    },
+    "units": {
+      "label": "overlay_menu_units",
+      "pages": [
+        {
+          "id": "systems",
+          "label": "overlay_page_systems",
+          "columns": 4,
+          "commands": [
+            "battle_lay_mines",
+            "battle_power_up",
+            "battle_power_down",
+            "battle_eject"
+          ]
+        },
+        {
+          "id": "aim",
+          "label": "overlay_page_aim",
+          "columns": 4,
+          "commands": [
+            "battle_aim_head",
+            "battle_aim_center_torso",
+            "battle_aim_left_torso",
+            "battle_aim_right_torso",
+            "battle_aim_left_arm",
+            "battle_aim_right_arm",
+            "battle_aim_left_leg",
+            "battle_aim_right_leg"
+          ]
+        }
+      ]
+    },
+    "groups": {
+      "label": "overlay_page_groups",
+      "pages": [
+        {
+          "id": "groups",
+          "label": "overlay_page_groups",
+          "columns": 4,
+          "commands": [
+            "battle_add_lance1",
+            "battle_add_lance2",
+            "battle_add_lance3",
+            "battle_add_lance4",
+            "battle_select_visible",
+            "battle_break_lances"
+          ]
+        }
+      ]
+    }
+  },
+  "presets": {
+    "basic": {
+      "groups": [
+        "multi",
+        "stop",
+        "waypoint",
+        "info",
+        "visibility",
+        "pointer",
+        "assign",
+        "select"
+      ],
+      "menus": []
+    },
+    "advanced": {
+      "groups": [
+        "multi",
+        "stop",
+        "waypoint",
+        "info",
+        "visibility",
+        "pointer",
+        "assign",
+        "select",
+        "movement",
+        "attack",
+        "support"
+      ],
+      "menus": []
+    },
+    "full": {
+      "groups": [
+        "multi",
+        "stop",
+        "waypoint",
+        "info",
+        "visibility",
+        "pointer",
+        "assign",
+        "select",
+        "movement",
+        "attack",
+        "support",
+        "menus"
+      ],
+      "menus": [
+        {
+          "id": "view",
+          "pages": [
+            "view"
+          ]
+        },
+        {
+          "id": "routes",
+          "pages": [
+            "waypoints"
+          ]
+        },
+        {
+          "id": "units",
+          "pages": [
+            "systems",
+            "aim"
+          ]
+        },
+        {
+          "id": "groups",
+          "pages": [
+            "groups"
+          ]
+        }
+      ]
+    }
+  }
+}

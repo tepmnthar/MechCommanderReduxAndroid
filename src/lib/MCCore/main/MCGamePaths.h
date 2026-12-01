@@ -38,6 +38,16 @@ extern std::string MissionPath;
 extern std::string CDmoviePath;
 /// <summary>The pilots' radio videos (<c>data\movies\</c>).</summary>
 extern std::string MoviePath;
+
+// The Android install contains its own cinema files, even with a legacy drive-letter CD path.
+inline const std::string& CampaignCinemaDirectory()
+{
+#ifdef __ANDROID__
+    return MoviePath;
+#else
+    return CDmoviePath;
+#endif
+}
 /// <summary>
 /// Where a saved game's copies of the scenario, warrior and object profile FITs are unpacked: this process's own
 /// folder under the save path (<c>temp\&lt;pid&gt;\</c>), made when SYSTEM.CFG is read. The scenario falls back on it

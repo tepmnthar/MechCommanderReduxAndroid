@@ -1,0 +1,91 @@
+plugins {
+    id 'com.android.application' version '9.0.1'
+}
+
+def releaseVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../../version.json')).version
+def appId = 'org.mcg.redux'
+def releaseKeys = ['MCG_KEYSTORE', 'MCG_KEYSTORE_PASSWORD', 'MCG_KEY_ALIAS', 'MCG_KEY_PASSWORD']
+def signing = releaseKeys.collectEntries { [(it): providers.environmentVariable(it).orNull] }
+// Use an explicit external file when no individual signing variables are supplied.
+def signingPath = providers.environmentVariable('MCG_SIGNING_CONFIG').orNull
+if (!signing.values().any { it } && signingPath) {
+    def values
+    try {
+        values = new groovy.json.JsonSlurper().parse(file(signingPath))
+    } catch (Exception ignored) {
+        // Parser errors may quote passwords from the offending JSON line.
+        throw new GradleException('MCG_SIGNING_CONFIG must point to a readable JSON object')
+    }
+    if (!(values instanceof Map)) {
+        throw new GradleException('MCG_SIGNING_CONFIG must contain a JSON object')
+    }
+    signing = releaseKeys.collectEntries { [(it): values[it]] }
+    if (!signing.values().every { it instanceof String && !it.isEmpty() }) {
+        throw new GradleException('MCG_SIGNING_CONFIG must contain all four release signing values')
+    }
+}
+if (signing.values().any { it } && !signing.values().every { it }) {
+    throw new GradleException('Release signing requires all four MCG_KEYSTORE/MCG_KEYSTORE_PASSWORD/MCG_KEY_ALIAS/MCG_KEY_PASSWORD variables')
+}
+if (signing.MCG_KEYSTORE && !new File(signing.MCG_KEYSTORE).isAbsolute()) {
+    throw new GradleException('MCG_KEYSTORE must be an absolute path to the existing keystore')
+}
+
+android {
+    namespace 'org.mechcommander.redux'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    ndkVersion '28.2.13676358'
+    defaultConfig {
+        applicationId appId
+        minSdk 26
+        targetSdk 35
+        versionCode providers.gradleProperty('mcgVersionCode').get().toInteger()
+        versionName releaseVersion
+        ndk { abiFilters providers.gradleProperty('mcgAbi').get() }
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=c++_shared', '-DCMAKE_BUILD_TYPE=Release'
+                targets 'main', 'SDL3-shared'
+            }
+        }
+    }
+    signingConfigs {
+        if (signing.MCG_KEYSTORE) {
+            release {
+                storeFile file(signing.MCG_KEYSTORE)
+                storePassword signing.MCG_KEYSTORE_PASSWORD
+                keyAlias signing.MCG_KEY_ALIAS
+                keyPassword signing.MCG_KEY_PASSWORD
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            applicationIdSuffix '.test'
+        }
+        release {
+            // JNI entry points and layout resources are discovered by stable names.
+            minifyEnabled false
+            shrinkResources false
+            if (signing.MCG_KEYSTORE) signingConfig signingConfigs.release
+        }
+    }
+    sourceSets {
+        main.java.srcDir '../../lib/SDL-release-3.4.12/android-project/app/src/main/java'
+    }
+    externalNativeBuild {
+        cmake {
+            path rootProject.file('CMakeLists.txt')
+            version '3.22.1'
+        }
+    }
+    packaging { jniLibs { useLegacyPackaging = true } }
+}
+
+apply from: rootProject.file('gradle/touch-actions.gradle')
+apply from: rootProject.file('gradle/shortcuts.gradle')
+apply from: rootProject.file('gradle/distribution.gradle')
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    exportMcgApkFor(variant, com.android.build.api.artifact.SingleArtifact.APK.INSTANCE)
+}

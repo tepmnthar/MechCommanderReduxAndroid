@@ -52,6 +52,7 @@ namespace
                                                                              MCRendererKind kind, bool vsync,
                                                                              const MCPresentation& presentation)
     {
+#ifndef MC_SOFTWARE_PRESENTATION_ONLY
         if (kind == MCRendererKind::Vulkan)
         {
             auto vulkan = MCVulkanPresenter::Create(window, vsync, presentation);
@@ -63,6 +64,8 @@ namespace
 
             SDL_Log("MCDisplay: Vulkan can't start (%s); using the software renderer", vulkan.error().c_str());
         }
+
+#endif
 
         auto software = MCSdlPresenter::Create(window, vsync, presentation);
 

@@ -1,0 +1,35 @@
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.RegularFileProperty
+
+// Java and native input use the same numbered protocol; generated files stay in build/.
+abstract class GenerateTouchActions extends DefaultTask {
+    @InputFile abstract RegularFileProperty getActionSpec()
+    @OutputDirectory abstract DirectoryProperty getOutputDirectory()
+
+    @TaskAction void generate() {
+        def entries = []
+        actionSpec.get().asFile.eachLine { line ->
+            if (!line.trim() || line.trim().startsWith('//')) return
+            def match = line =~ /^MC_TOUCH_ACTION\((\w+),\s*(\w+),\s*(\d+)\)$/
+            if (!match.matches()) throw new GradleException("Invalid touch action: ${line}")
+            entries.add([cpp: match[0][1], java: match[0][2], value: match[0][3].toInteger()])
+        }
+        if (!entries || ['cpp', 'java', 'value'].any { field ->
+                entries.collect { it[field] }.toSet().size() != entries.size() }) {
+            throw new GradleException('Touch action names and values must be unique')
+        }
+        def output = outputDirectory.get().file('org/mechcommander/redux/TouchActions.java').asFile
+        output.parentFile.mkdirs()
+        output.text = '// Generated from TouchActions.def. Do not edit.\n' +
+                'package org.mechcommander.redux;\n\nfinal class TouchActions {\n' +
+                '    private TouchActions() {}\n' +
+                entries.collect { "    static final int ${it.java} = ${it.value};\n" }.join('') + '}\n'
+    }
+}
+def generateTouchActions = tasks.register('generateTouchActions', GenerateTouchActions) {
+    actionSpec.set(rootProject.layout.projectDirectory.file('TouchActions.def'))
+    outputDirectory.set(layout.buildDirectory.dir('generated/source/touchActions'))
+}
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    variant.sources.java.addGeneratedSourceDirectory(generateTouchActions) { task -> task.outputDirectory }
+}

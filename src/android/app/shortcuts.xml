@@ -1,0 +1,8 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="port_settings" android:shortcutShortLabel="@string/port_settings"
+        android:icon="@mipmap/ic_launcher">
+        <intent android:action="android.intent.action.VIEW"
+            android:targetPackage="${applicationId}"
+            android:targetClass="org.mechcommander.redux.PortSettingsActivity" />
+    </shortcut>
+</shortcuts>

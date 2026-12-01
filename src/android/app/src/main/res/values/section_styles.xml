@@ -1,0 +1,24 @@
+<resources>
+    <style name="SettingsCopy">
+        <item name="android:layout_width">match_parent</item><item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">14sp</item><item name="android:textColor">#CBDADA</item>
+        <item name="android:fontFamily">sans-serif</item><item name="android:textStyle">normal</item>
+        <item name="android:textColorLink">#74E0D5</item><item name="android:lineSpacingExtra">2dp</item>
+    </style>
+    <style name="SettingsHeading" parent="SettingsCopy">
+        <item name="android:textSize">23sp</item><item name="android:textColor">#F0F4F5</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="SettingsOption" parent="SettingsCopy">
+        <item name="android:textSize">17sp</item><item name="android:textColor">#F0F4F5</item>
+    </style>
+    <style name="SettingsSubheading" parent="SettingsOption">
+        <item name="android:paddingTop">14dp</item><item name="android:paddingBottom">3dp</item>
+    </style>
+    <style name="LayoutChoice" parent="SettingsOption">
+        <item name="android:layout_width">wrap_content</item><item name="android:layout_height">48dp</item>
+        <item name="android:layout_marginEnd">5dp</item><item name="android:minWidth">58dp</item>
+        <item name="android:paddingHorizontal">9dp</item><item name="android:button">@null</item>
+        <item name="android:gravity">center</item><item name="android:background">@drawable/layout_choice</item>
+    </style>
+</resources>

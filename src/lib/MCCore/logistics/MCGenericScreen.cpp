@@ -402,7 +402,7 @@ auto MCGenericScreen::ShowGuiWindow(bool show) -> void
         {
             Element<MCLogButton>(4)->Disabled = true;
             Element<MCLogButton>(5)->Disabled = true;
-            Element<MCLogButton>(6)->Disabled = !filesExist(std::format("{}opening.smk", CDmoviePath));
+            Element<MCLogButton>(6)->Disabled = !filesExist(std::format("{}opening.smk", CampaignCinemaDirectory()));
         }
     }
     else if (GlobalLog()->SaveScreen.Is(*this) || GlobalLog()->LoadScreen.Is(*this))

@@ -35,7 +35,12 @@ void MCConsole::AttachParent()
 
 bool MCConsole::HasOutput()
 {
+#ifdef __ANDROID__
+    // SDLActivity has no player-visible console. Use Redux's SDL error dialog.
+    return false;
+#else
     return true;
+#endif
 }
 
 #endif

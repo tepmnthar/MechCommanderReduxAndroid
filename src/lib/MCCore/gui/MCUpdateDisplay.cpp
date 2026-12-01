@@ -1,5 +1,9 @@
 #include "stdafx.h"
 #include "gui/MCUpdateDisplay.h"
+#ifdef __ANDROID__
+#include "AndroidFrameCounter.h"
+#include "TouchInput.h"
+#endif
 #include "engine/MCWriteTga.h"
 #include "gameos/MCSoundRenderer.h"
 #include "gui/MCGuiFont.h"
@@ -48,14 +52,14 @@ namespace
     }
 
     /// <summary>
-    /// Port: the frame counter (<c>GShowFps</c>) in the shown view's top-right corner: frames a second and the mean
-    /// frame time over the last half second of real time, on a black box that only grows (so shorter text leaves no
-    /// digits behind where nothing else redraws the screen).
+    /// Counts drawn frames over half a second of real time. Desktop draws the rate and mean frame time here.
+    /// Android passes the same sample to its presenter for a palette-independent label.
     /// </summary>
     void DrawFrameCounter()
     {
         static std::chrono::steady_clock::time_point periodStart = std::chrono::steady_clock::now();
         static int32_t periodFrames = 0;
+#ifndef __ANDROID__
         static std::string text = "-- fps";
         static int32_t boxWidth = 0;
         const std::shared_ptr<MCDisplay> display = MCInput::Display();
@@ -65,18 +69,25 @@ namespace
         {
             return;
         }
-
+#else
+        if (!MedGreenFont || !MCInput::Display()) return;
+#endif
         periodFrames++;
         const std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
         const double seconds = std::chrono::duration<double>(now - periodStart).count();
 
         if (seconds >= 0.5)
         {
+#ifdef __ANDROID__
+            AndroidFrameCounter::SetSample(static_cast<int>(std::round(periodFrames / seconds)));
+#else
             text = std::format("{:.0f} fps  {:.1f} ms", periodFrames / seconds, seconds * 1000.0 / periodFrames);
+#endif
             periodStart = now;
             periodFrames = 0;
         }
 
+#ifndef __ANDROID__
         const int32_t textWidth = font->Width(text);
         boxWidth = std::max(boxWidth, textWidth + 8);
         const SDL_Rect view = display->View();
@@ -85,6 +96,7 @@ namespace
         MCWindow& screen = ScreenBuffer();
         MCRenderer::For(screen).Clear(screen, MCRect{right - boxWidth + 1, top, right, top + font->Height() + 3}, 0);
         font->WriteString(ScreenPort()->Frame(), right - 3 - textWidth, top + 2, text);
+#endif
     }
 
     /// <summary>
@@ -147,8 +159,18 @@ namespace
     /// <summary>Draws the software cursor into the screen buffer, or moves the system's.</summary>
     void DrawCursorInBuffer()
     {
+        bool software = GSoftwareCursor != 0;
+#ifdef __ANDROID__
+        // A finger has no SDL system cursor. Use the current Redux shape and hotspot on its game pane.
+        if (TouchInput::ownsCursor())
+        {
+            MCCursor::Hide();
+            if (!TouchInput::showingPointer()) return;
+            software = true;
+        }
+#endif
         // Port fix: the cursor is the system's, which follows the mouse between frames; the original drew it here.
-        if (GSoftwareCursor == 0)
+        if (!software)
         {
             MCFrameLog::Scope cursor("cursor");
             MCHardwareCursorUpdate();
