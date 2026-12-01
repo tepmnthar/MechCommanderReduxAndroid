@@ -4,11 +4,13 @@
 #include "Localization.h"
 #include "gui/MCBitmapFont.h"
 #include "gui/MCGuiFont.h"
+#include "gui/MCGuiGlobals.h"
 #include "gui/MCTextCodec.h"
 #include "lib/MCFile.h"
 #include "logistics/MCMainMenu.h"
 #include "logistics/MCMissionLogisticsBridge.h"
 #include "logistics/MCUnitLimits.h"
+#include "logistics/MCSmuti.h"
 #include "main/MCGamePaths.h"
 #include "main/MCLogistics.h"
 #include "main/MCLogWarriorList.h"
@@ -100,6 +102,17 @@ TEST_CASE_ISOLATED("Localized logistics writes Chinese PKK and external SAV") {
     REQUIRE(MCBitmapFont::Contains(0x4e2d));
     REQUIRE(MCText::Prefix("中文",4)==3);
     REQUIRE(MCText::Prefix("中文",2)==0);
+    for (int tier : {8,10,12}) {
+        REQUIRE(MCBitmapFont::Advance(0x4e2d,tier)>0);
+        REQUIRE(MCBitmapFont::Advance(0x3002,tier)>0);
+    }
+    MCSmuti formatter;
+    for (const char* size : {"%fs","%fm","%fl"}) {
+        const auto text=std::string(size)+"中文标点，宽度与换行。中文标点，宽度与换行。";
+        const auto wide=formatter.Process(text,std::nullopt,320,0);
+        const auto narrow=formatter.Process(text,std::nullopt,48,0);
+        REQUIRE(wide>0);REQUIRE(narrow>wide);
+    }
     Shot("menu.bmp");
     NewCampaign();Shot("briefing.bmp");
     auto log=GlobalLog();REQUIRE(log);
@@ -131,4 +144,36 @@ TEST_CASE_ISOLATED("Localized SAV survives a fresh engine run") {
     REQUIRE(GlobalLog()->WarriorList->Warriors.front()->Callsign==Read(work/"callsign.txt"));
     GlobalLog()->SetUpBriefingScreen(false);
     Shot("reloaded.bmp");
+}
+
+TEST_CASE_ISOLATED("Android-produced Chinese state loads without conversion") {
+    const auto artifacts=MCTest::Option("android-saves");REQUIRE(artifacts);
+    auto run=Prepare();Boot();
+    const auto source=MCFileSystem::FromUtf8(*artifacts);
+    std::filesystem::copy_file(source/"loc-roundtrip.sav",
+        MCFileSystem::ResolveWrite(GamePath(SavePath,"android-roundtrip",".sav")),std::filesystem::copy_options::overwrite_existing);
+    REQUIRE(GlobalLog()->LoadCampaign("android-roundtrip",".sav",false,true)==0);
+    REQUIRE(ResourcePoints==15000);
+    auto names=[] {
+        std::set<std::pair<std::string,std::string>> result;
+        for(const auto* list : {GlobalLog()->WarriorList.get(),GlobalLog()->AssignedWarriorList.get()})
+            for(const auto& warrior:list->Warriors) result.emplace(warrior->Name,warrior->Callsign);
+        return result;
+    };
+    const auto saved=names();REQUIRE(!saved.empty());
+    REQUIRE(std::ranges::any_of(saved,[](const auto& pilot){return pilot.second=="野兽";}));
+    REQUIRE(std::ranges::any_of(saved,[](const auto& pilot){return pilot.second=="山猫";}));
+    std::string report="Android SAV: resource points=15000\n";
+    for(const auto& [name,callsign]:saved) report+=name+" / "+callsign+"\n";
+    REQUIRE(GlobalLog()->SaveCampaign("android-rewritten")==0);
+    REQUIRE(GlobalLog()->LoadCampaign("android-rewritten",".sav",false,true)==0);
+    REQUIRE(names()==saved);
+    std::filesystem::copy_file(source/"android-start1.pkk",
+        *run->WritableFile(GamePath(SavePath,"android-start1",".pkk")),std::filesystem::copy_options::overwrite_existing);
+    REQUIRE(GlobalLog()->LoadCampaign("android-start1",".pkk",true,false)==0);
+    REQUIRE(std::ranges::any_of(names(),[](const auto& pilot){return pilot.second=="野兽";}));
+    REQUIRE(std::ranges::any_of(names(),[](const auto& pilot){return pilot.second=="山猫";}));
+    report+="Android PKK:\n";
+    for(const auto& [name,callsign]:names()) report+=name+" / "+callsign+"\n";
+    Write(source/"decoded-state.txt",report);
 }

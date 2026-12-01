@@ -20,12 +20,15 @@ public final class PortSettingsActivity extends Activity {
     private Dialog settings;
     private View filesPage;
     private boolean launching;
+    private LocalizationPage localization;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        localization = new LocalizationPage(this);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN |
                 View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         int section = getIntent().getBooleanExtra("gameFiles", false) ? R.string.game_files : R.string.overlay_gestures;
+        if (getIntent().getBooleanExtra("localization", false)) section = R.string.localization;
         if (state != null) section = state.getInt("section", section);
         settings = PortSettings.show(this, section);
         settings.setOnDismissListener(d -> finish());
@@ -53,6 +56,8 @@ public final class PortSettingsActivity extends Activity {
         });
         refreshFiles();
     }
+
+    void bindLocalization(View page) { localization.bind(page); }
 
     private boolean hasStorageAccess() {
         if (Build.VERSION.SDK_INT >= 30) return Environment.isExternalStorageManager();
@@ -85,13 +90,15 @@ public final class PortSettingsActivity extends Activity {
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == LocalizationPage.PICK_ZIP) localization.result(result, data);
         if (request == PICK_FOLDER && result == RESULT_OK && data != null) {
             PortSettings.preferences(this).edit().putString(PortSettings.GAME_ROOT, data.getStringExtra("folder")).apply();
             refreshFiles();
         }
     }
 
-    @Override protected void onResume() { super.onResume(); refreshFiles(); }
+    @Override protected void onResume() { super.onResume(); refreshFiles(); localization.resume(); }
+    @Override protected void onPause() { localization.pause(); super.onPause(); }
 
     @Override public void onRequestPermissionsResult(int request, String[] names, int[] grants) {
         super.onRequestPermissionsResult(request, names, grants);

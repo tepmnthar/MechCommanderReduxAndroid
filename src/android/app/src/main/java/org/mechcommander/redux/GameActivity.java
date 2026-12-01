@@ -27,6 +27,7 @@ public final class GameActivity extends SDLActivity {
     private BattlefieldControls controls;
     private BattlefieldOverlay overlay;
     private boolean resumed;
+    private String[] launchArguments;
 
     BattlefieldControls battlefieldControls() {
         if (controls == null) controls = new BattlefieldControls(touch);
@@ -232,10 +233,26 @@ public final class GameActivity extends SDLActivity {
     }
 
     @Override
+    protected void main() {
+        // Android may resurrect an old Recents intent in a new process. Claiming a launch
+        // ticket once prevents that process from reusing yesterday's mutable run directory.
+        Bundle launch = getContentResolver().call(android.net.Uri.parse("content://" + getPackageName() + ".gameSettings"),
+                "claimLaunch", getIntent().getStringExtra(GameLauncher.TICKET), null);
+        if (launch == null) {
+            runOnUiThread(() -> startActivity(new Intent(this, PrepareActivity.class)
+                    .putExtra("restart", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
+            return;
+        }
+        String root = launch.getString("root", ""), localization = launch.getString("localization", "");
+        launchArguments = localization.isEmpty() ? new String[]{"--data", root, "--user", root, "-renderer", "software"} :
+                new String[]{"--data", root, "--user", root, "--localization", localization, "-renderer", "software"};
+        android.util.Log.i("MCGLocalization", "Starting data/user=" + root + " localization=" + localization);
+        super.main();
+    }
+
+    @Override
     protected String[] getArguments() {
-        // Android can restore this activity directly from Recents with an old launch intent.
-        String root = GameSettingsProvider.read(this).gameRoot;
-        return new String[]{"--data", root, "--user", root, "-renderer", "software"};
+        return launchArguments;
     }
 
     @Override

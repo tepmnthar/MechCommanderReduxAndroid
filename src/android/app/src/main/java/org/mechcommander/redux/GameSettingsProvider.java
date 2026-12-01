@@ -17,6 +17,7 @@ public final class GameSettingsProvider extends ContentProvider {
     @Override public boolean onCreate() { return true; }
 
     @Override public Bundle call(String method, String arg, Bundle extras) {
+        if ("claimLaunch".equals(method)) return GameLauncher.claim(getContext(), arg);
         if (!"settings".equals(method)) throw new IllegalArgumentException(method);
         return PortSettingsSnapshot.read(getContext()).toBundle();
     }

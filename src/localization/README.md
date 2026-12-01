@@ -19,6 +19,7 @@ an external ZIP to verify compatibility; it never bundles or distributes that ZI
 of `src/android/CMakeLists.txt`, with disposable game data supplied at runtime.
 
 Package authoring instructions: [mcg-localization-pack](../../skills/mcg-localization-pack/SKILL.md).
+Android process lifetime and validation: [Android localization](../android/LOCALIZATION.md).
 
 Dependencies and preserved notices:
 

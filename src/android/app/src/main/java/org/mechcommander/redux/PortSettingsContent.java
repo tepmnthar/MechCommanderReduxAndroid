@@ -56,6 +56,9 @@ final class PortSettingsContent {
         credit(page, R.string.redux_link, R.string.redux_role, R.raw.redux_notice);
         credit(page, R.string.gold_name, R.string.gold_role, 0);
         credit(page, R.string.sdl_link, R.string.sdl_role, R.raw.sdl_license);
+        credit(page, R.string.localization_json_link, R.string.localization_json_role, R.raw.json_license);
+        credit(page, R.string.localization_sha_link, R.string.localization_sha_role, R.raw.picosha2_license);
+        credit(page, R.string.localization_zip_link, R.string.localization_zip_role, R.raw.miniz_license);
         credit(page, R.string.overlay_bootstrap_name, R.string.overlay_bootstrap_role, R.raw.bootstrap_icons_license);
         credit(page, R.string.overlay_lucide_link, R.string.overlay_lucide_role, R.raw.lucide_notice);
         credit(page, R.string.llvm_link, R.string.llvm_role, R.raw.llvm_license);
