@@ -37,7 +37,7 @@ final class LocalizationStore {
         SharedPreferences prefs = PortSettings.preferences(c);
         String json = prefs.getString(key, "");
         try { return new Selection(json.isEmpty() ? null : new JSONObject(json), prefs.getBoolean(enabledKey, false)); }
-        catch (JSONException e) { throw new IOException("Saved localization selection is invalid", e); }
+        catch (JSONException e) { throw new UiFailure(R.string.error_invalid_selection, e); }
     }
     static Selection active(Context c) throws IOException { return read(c, ACTIVE, ENABLED); }
     static Selection draft(Context c) throws IOException {
@@ -45,12 +45,12 @@ final class LocalizationStore {
     }
     static void saveDraft(Context c, Selection selection) throws IOException {
         if (!PortSettings.preferences(c).edit().putString(DRAFT, selection.json())
-                .putBoolean(DRAFT_ENABLED, selection.enabled).commit()) throw new IOException("Cannot save package selection");
+                .putBoolean(DRAFT_ENABLED, selection.enabled).commit()) throw new UiFailure(R.string.error_save_selection);
     }
     static void publishLaunch(Context c, Selection selection, boolean apply, JSONObject launch) throws IOException {
         SharedPreferences.Editor edit = PortSettings.preferences(c).edit().putString(LAUNCH, launch.toString());
         if (apply) edit.putString(ACTIVE, selection.json()).putBoolean(ENABLED, selection.enabled);
-        if (!edit.commit()) throw new IOException("Cannot save game launch settings");
+        if (!edit.commit()) throw new UiFailure(R.string.error_save_launch);
     }
 
     static JSONObject importZip(Context c, Uri uri, Progress progress) throws IOException {
@@ -63,12 +63,12 @@ final class LocalizationStore {
             progress.stage(R.string.localization_copying);
             try (InputStream input = c.getContentResolver().openInputStream(uri);
                  FileOutputStream output = new FileOutputStream(temporary)) {
-                if (input == null) throw new IOException("Cannot open the selected ZIP");
+                if (input == null) throw new UiFailure(R.string.error_open_zip);
                 byte[] buffer = new byte[65536];
                 long total = 0;
                 for (int count; (count = input.read(buffer)) != -1;) {
                     total += count;
-                    if (total > MAX_ZIP) throw new IOException("ZIP exceeds the 1 GiB limit");
+                    if (total > MAX_ZIP) throw new UiFailure(R.string.error_zip_too_large);
                     output.write(buffer, 0, count);
                 }
                 output.getFD().sync();
@@ -85,14 +85,14 @@ final class LocalizationStore {
 
     static File archive(Context c, JSONObject metadata) throws IOException {
         String digest = metadata.optString("digest", "");
-        if (!digest.matches("[0-9a-f]{64}")) throw new IOException("Invalid localization package digest");
+        if (!digest.matches("[0-9a-f]{64}")) throw new UiFailure(R.string.error_invalid_digest);
         return new File(packages(c), digest + ".zip");
     }
     static String prepare(Context c, Selection selection) throws IOException {
         if (!selection.enabled) return "";
         JSONObject run = LocalizationBridge.prepare(archive(c, selection.pack), cache(c), runs(c));
         String directory = run.optString("directory", "");
-        if (directory.isEmpty()) throw new IOException("Localization run directory is missing");
+        if (directory.isEmpty()) throw new UiFailure(R.string.error_missing_run_directory);
         return directory;
     }
     /** Only called after the previous engine has exited. Keep the newly published run. */

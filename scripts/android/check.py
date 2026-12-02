@@ -11,6 +11,35 @@ ANDROID = ROOT / 'src/android'
 RES = ANDROID / 'app/src/main/res'
 
 
+def check_ui_language(layout, english, chinese, invariant):
+    visible = {'overlay_show', 'overlay_choose_leader', 'pause_abort', 'pause_resume'}
+    android_text = '{http://schemas.android.com/apk/res/android}text'
+    for path in (RES / 'layout').glob('*.xml'):
+        for node in ET.parse(path).iter():
+            label = node.get(android_text, '')
+            if label.startswith('@string/'):
+                visible.add(label.removeprefix('@string/'))
+    buttons = layout['buttons']
+    for group in layout['groups'].values():
+        if group['kind'] == 'numbers':
+            visible.add(group['label'])
+        elif group.get('shape') == 'key':
+            visible.update(buttons[cmd]['label'] for cmd in group['commands'] if cmd != 'overlay_pointer')
+    for menu in layout['menus'].values():
+        visible.add(menu['label'])
+        for page in menu['pages']:
+            if len(menu['pages']) > 1:
+                visible.add(page['label'])
+            for cmd in page['commands']:
+                visible.add(buttons[cmd].get('drawerLabel', buttons[cmd]['label']))
+    missing = visible - chinese.keys() - invariant
+    assert not missing, f'Missing visible Chinese UI labels: {sorted(missing)}'
+    for name, translation in chinese.items():
+        assert name in english and name not in invariant and translation.strip(), name
+        placeholders = r'%\d+\$[dsf]'
+        assert sorted(re.findall(placeholders, translation)) == sorted(re.findall(placeholders, english[name])), name
+
+
 def main():
     version = json.loads((ROOT / 'version.json').read_text())['version']
     assert re.fullmatch(r'\d+\.\d+\.\d+(?:-preview\.\d+)?', version), 'Invalid release version'
@@ -21,17 +50,22 @@ def main():
         assert len({entry[column] for entry in entries}) == len(entries), 'Duplicate input action'
     assert [int(entry[2]) for entry in entries] == list(range(21)), 'Wire IDs changed'
 
-    strings = {}
+    strings, chinese, invariant = {}, {}, set()
     for path in RES.rglob('*.xml'):
         tree = ET.parse(path).getroot()
-        if path.parent.name == 'values':
+        if path.parent.name in ('values', 'values-b+zh+Hans'):
+            target = strings if path.parent.name == 'values' else chinese
             for entry in tree.findall('string'):
-                assert entry.get('name') not in strings, entry.get('name')
-                strings[entry.get('name')] = ''.join(entry.itertext())
+                name = entry.get('name')
+                assert name not in target, name
+                target[name] = ''.join(entry.itertext())
+                if target is strings and entry.get('translatable') == 'false':
+                    invariant.add(name)
     commands = re.findall(r'\{"(battle_\w+)", Kind::', (ANDROID / 'BattlefieldCommands.cpp').read_text())
     assert len(commands) == len(set(commands)) == 49
     assert set(commands) <= strings.keys(), 'A native command has no English label'
     layout = json.loads((RES / 'raw/battlefield_layouts.json').read_text())
+    check_ui_language(layout, strings, chinese, invariant)
     for name, spec in layout['buttons'].items():
         if name.startswith('battle_'):
             assert name in commands, name

@@ -14,6 +14,6 @@
     <string name="hid_role">Human interface device support, as bundled in SDL 3.4.12. Alan Ott and contributors. Distributed under its BSD license option.</string>
     <string name="yuv_link" translatable="false"><a href="https://github.com/libsdl-org/SDL/tree/release-3.4.12/src/video/yuv2rgb">yuv2rgb</a></string>
     <string name="yuv_role">Video color conversion, as bundled in SDL 3.4.12. Adrien Descamps. BSD 3-Clause license.</string>
-    <string name="sdl_parts_link" translatable="false"><a href="https://github.com/libsdl-org/SDL/tree/release-3.4.12/src">SDL component notices</a></string>
+    <string name="sdl_parts_link"><a href="https://github.com/libsdl-org/SDL/tree/release-3.4.12/src">SDL component notices</a></string>
     <string name="sdl_parts_role">Image decoding, graphics headers, input, math and standard library routines included with SDL 3.4.12.</string>
 </resources>

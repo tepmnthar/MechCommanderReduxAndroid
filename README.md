@@ -11,6 +11,9 @@ Game files are **not included**. Select your own complete MechCommander Gold fol
 The game reads and writes in that folder; saves follow the game's configured save path.
 Long-press the application icon → **Port settings** to change the folder if the engine cannot start.
 
+Choose English (default) or Simplified Chinese in **Port settings → Language** for the Android menus and battlefield buttons.
+You can switch during a mission. Game content uses the localization package selected below.
+
 Optional localization packages can be imported in **Port settings → Localization → Import ZIP**.
 Use **Apply and restart** to enable, change or disable a package. Unsaved progress will be lost.
 Packages are prepared in private app storage; game files and saves stay in the selected game folder.

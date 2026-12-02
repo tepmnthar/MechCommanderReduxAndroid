@@ -1,0 +1,23 @@
+<resources>
+    <string name="display">显示</string>
+    <string name="show_fps">显示帧率</string>
+    <string name="fps_explanation">在画面顶部中央显示游戏的渲染帧率。</string>
+    <string name="movement_delay">移动即拖动（0 毫秒）</string>
+    <string name="tutorial">教程</string>
+    <string name="credits">鸣谢与许可</string>
+    <string name="guide_tap">单指轻点</string>
+    <string name="guide_tap_body">抬起手指，即可在触点模拟鼠标左键单击。轻点单位将其选中，再轻点战场下达命令。</string>
+    <string name="guide_drag">拖动物品或框选单位</string>
+    <string name="guide_drag_hold">按住 %1$d 毫秒再滑动。在卡片上开始可拖动卡片，在空地上开始可画出选框。抬手即可放下卡片或完成框选。</string>
+    <string name="guide_drag_move">启用“移动即拖动”后，单指滑动即可从最初的触点开始拖动。在卡片上滑动可拖动卡片，在空地上滑动可框选单位，抬手即完成操作。</string>
+    <string name="guide_run">双击奔跑</string>
+    <string name="guide_run_body">选中单位后，连续轻点两次战场上的目的地。第一次下达普通命令，第二次使用你设置的全速移动快捷键。</string>
+    <string name="guide_right">双指右击</string>
+    <string name="guide_right_body">用第一根手指按住目标，再用第二根手指轻点任意位置，即可在目标处右击。要按住右键，让两指静止 200 毫秒，再移动第一根手指瞄准。即使先抬起第一根手指，右键也会保持按住，直到第二根手指抬起。</string>
+    <string name="guide_pan">双指平移</string>
+    <string name="guide_pan_body">先放下两根手指，再一起滑动。在战场上可平移镜头，在小地图上可平移地图，在列表或文字页上可滚动第一根手指所在的面板。抬起任一手指即可停止。分开两指不会缩放画面。</string>
+    <string name="guide_back">返回或暂停</string>
+    <string name="guide_back_body">使用安卓返回键或从屏幕边缘滑动可发送 Esc，跳过动画或暂停任务。在暂停画面，轻点“Enter · 终止任务”退出任务，轻点“Esc · 继续任务”恢复游戏。在移植版设置中，返回会先关闭设置页。</string>
+    <string name="guide_hold_target">按住目标</string>
+    <string name="guide_tap_elsewhere">轻点其他位置</string>
+</resources>

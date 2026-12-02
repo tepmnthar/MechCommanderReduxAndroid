@@ -1,0 +1,13 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingTop="10dp">
+    <TextView style="@style/SettingsHeading" android:text="@string/settings_language" />
+    <TextView style="@style/SettingsCopy" android:paddingTop="4dp" android:text="@string/settings_language_scope" />
+    <RadioGroup android:id="@+id/ui_languages" android:layout_marginTop="8dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content">
+        <RadioButton android:id="@+id/ui_english" style="@style/SettingsOption"
+            android:minHeight="48dp" android:text="@string/ui_language_english" />
+        <RadioButton android:id="@+id/ui_chinese" style="@style/SettingsOption"
+            android:minHeight="48dp" android:text="@string/ui_language_chinese" />
+    </RadioGroup>
+</LinearLayout>

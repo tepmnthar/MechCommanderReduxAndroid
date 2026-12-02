@@ -1,13 +1,12 @@
 package org.mechcommander.redux;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 
 /** Home-screen entry point and main-process preparation progress. */
-public final class PrepareActivity extends Activity {
+public final class PrepareActivity extends PortUiActivity {
     private boolean resumed;
     private final Runnable update = this::refresh;
     @Override public void onCreate(Bundle state) {
@@ -44,7 +43,8 @@ public final class PrepareActivity extends Activity {
         if (job.ready != null) { startActivity(job.ready); GameLauncher.consume(job); finish(); return; }
         TextView status = findViewById(R.id.prepare_status);
         if (status == null) return;
-        status.setText(job.error == null ? getString(job.stage) : getString(R.string.localization_start_failed, job.error));
+        status.setText(job.error == null ? getString(job.stage)
+                : getString(R.string.localization_start_failed, UiFailure.describe(this, job.error)));
         findViewById(R.id.prepare_progress).setVisibility(job.finished ? View.GONE : View.VISIBLE);
         findViewById(R.id.prepare_settings).setVisibility(job.finished ? View.VISIBLE : View.GONE);
     }

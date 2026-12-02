@@ -14,9 +14,9 @@ final class LocalizationBridge {
 
     private static byte[] path(File file) { return file.getAbsolutePath().getBytes(StandardCharsets.UTF_8); }
     private static JSONObject result(byte[] bytes) throws IOException {
-        if (bytes == null) throw new IOException("Localization preparation returned no result");
+        if (bytes == null) throw new UiFailure(R.string.error_no_preparation_result);
         try { return new JSONObject(new String(bytes, StandardCharsets.UTF_8)); }
-        catch (JSONException e) { throw new IOException("Invalid localization metadata", e); }
+        catch (JSONException e) { throw new UiFailure(R.string.error_invalid_metadata, e); }
     }
     static JSONObject inspect(File zip, File cache) throws IOException {
         return result(nativeImport(path(zip), path(cache)));

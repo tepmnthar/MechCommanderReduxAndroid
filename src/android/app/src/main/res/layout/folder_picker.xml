@@ -1,12 +1,12 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#172026" android:orientation="vertical" android:paddingStart="24dp" android:paddingEnd="24dp" android:paddingTop="8dp" android:paddingBottom="8dp">
     <LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
-        <Button android:id="@+id/up_folder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAllCaps="false" android:text="@string/up_folder" style="@style/SettingsOption" />
+        <org.mechcommander.redux.SettingsActionButton android:id="@+id/up_folder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAllCaps="false" android:text="@string/up_folder" style="@style/SettingsOption" />
         <TextView android:id="@+id/folder_path" style="@style/SettingsOption" android:paddingStart="12dp" android:layout_width="0dp" android:layout_weight="1" android:maxLines="2" android:ellipsize="start" />
     </LinearLayout>
     <ListView android:id="@+id/folders" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
     <LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
         <TextView android:id="@+id/marker_hint" style="@style/SettingsCopy" android:layout_width="0dp" android:layout_weight="1" />
-        <Button android:id="@+id/cancel_folder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAllCaps="false" android:text="@string/cancel_folder" style="@style/SettingsOption" />
-        <Button android:id="@+id/use_folder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAllCaps="false" android:text="@string/use_folder" style="@style/SettingsOption" />
+        <org.mechcommander.redux.SettingsActionButton android:id="@+id/cancel_folder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAllCaps="false" android:text="@string/cancel_folder" style="@style/SettingsOption" />
+        <org.mechcommander.redux.SettingsActionButton android:id="@+id/use_folder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAllCaps="false" android:text="@string/use_folder" style="@style/SettingsOption" />
     </LinearLayout>
 </LinearLayout>

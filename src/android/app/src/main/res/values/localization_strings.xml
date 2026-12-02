@@ -30,4 +30,14 @@
     <string name="localization_sha_role">Localization package integrity checks. MIT License.</string>
     <string name="localization_zip_link"><a href="https://github.com/richgel999/miniz">miniz</a></string>
     <string name="localization_zip_role">Localization ZIP decompression. MIT License.</string>
+    <string name="error_invalid_selection">Saved localization selection is invalid</string>
+    <string name="error_save_selection">Cannot save package selection</string>
+    <string name="error_save_launch">Cannot save game launch settings</string>
+    <string name="error_open_zip">Cannot open the selected ZIP</string>
+    <string name="error_zip_too_large">ZIP exceeds the 1 GiB limit</string>
+    <string name="error_invalid_digest">Invalid localization package digest</string>
+    <string name="error_missing_run_directory">Localization run directory is missing</string>
+    <string name="error_no_preparation_result">Localization preparation returned no result</string>
+    <string name="error_invalid_metadata">Invalid localization metadata</string>
+    <string name="error_previous_engine">The previous engine did not exit</string>
 </resources>
