@@ -1,5 +1,6 @@
 package org.mechcommander.redux;
 
+import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.RectF;
@@ -23,6 +24,7 @@ final class BattlefieldOverlay extends FrameLayout {
     private final GameActivity game;
     private final TouchSurface surface;
     private final BattlefieldLayout config;
+    private Context labelContext;
     private final Map<String, BattlefieldControls.Command> commands = new HashMap<>();
     private final RectF area = new RectF();
     private final int[] location = new int[2], scene = new int[7];
@@ -54,9 +56,10 @@ final class BattlefieldOverlay extends FrameLayout {
         setLayoutDirection(LAYOUT_DIRECTION_LTR);
     }
 
-    void configure(boolean enabled, String name, float opacity) {
+    void configure(boolean enabled, String name, float opacity, Context labelContext) {
         if (this.enabled && !enabled) game.battlefieldControls().cancel();
         this.enabled = enabled;
+        this.labelContext = labelContext;
         setAlpha(Math.max(.2f, Math.min(1, opacity)));
         if (!name.equals(presetName)) {
             presetName = name;
@@ -181,10 +184,10 @@ final class BattlefieldOverlay extends FrameLayout {
     }
 
     private BattlefieldKey key(String label, int image, Face face, int size, int height) {
-        return new BattlefieldKey(getContext(), config, scale, label, image, face, size, height);
+        return new BattlefieldKey(labelContext, config, scale, label, image, face, size, height);
     }
 
-    private BattlefieldKey text(String label, Face face) { return key(label, 0, face, 0, 0); }
+    private BattlefieldKey text(int label, Face face) { return key(labelContext.getString(label), 0, face, 0, 0); }
 
     private void addRow(JSONObject row, JSONArray menus) {
         String kind = row.optString("kind");
@@ -230,8 +233,9 @@ final class BattlefieldOverlay extends FrameLayout {
         if (id.equals("overlay_pointer")) face = Face.HAND;
         JSONObject spec = config.buttons.optJSONObject(id);
         int size = spec.optInt("iconSize", config.style.optInt("icon"));
-        BattlefieldKey key = key(label == null ? config.label(spec, face == Face.ITEM ? "drawerLabel" : "label") : label,
-                face == Face.ITEM || face == Face.NUMBER ? 0 : config.icon(spec), face, size, spec.optInt("iconHeight", size));
+        if (label == null) label = labelContext.getString(config.label(spec, face == Face.ITEM ? "drawerLabel" : "label"));
+        int icon = face == Face.ITEM || face == Face.NUMBER ? 0 : config.icon(spec);
+        BattlefieldKey key = key(label, icon, face, size, spec.optInt("iconHeight", size));
         if (face == Face.HAND) {
             key.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
         } else if (id.equals("overlay_hide") || id.equals("overlay_show")) {
@@ -244,7 +248,7 @@ final class BattlefieldOverlay extends FrameLayout {
             });
         } else {
             BattlefieldControls.Command cmd = commands.get(id);
-            key.setContentDescription(getContext().getText(cmd.label));
+            key.setContentDescription(labelContext.getText(cmd.label));
             key.members.add(id);
             key.action(() -> {
                 game.battlefieldControls().trigger(cmd);
@@ -266,7 +270,7 @@ final class BattlefieldOverlay extends FrameLayout {
         float innerX = x + pad * scale, innerY = y + pad * scale;
         put(text(config.label(openMenu), Face.TITLE), innerX, innerY, w - 2 * pad - closeSize, header);
         BattlefieldKey close = key("", R.drawable.hud_close, Face.BUTTON, 16, 16);
-        close.setContentDescription(getResources().getText(R.string.overlay_close));
+        close.setContentDescription(labelContext.getText(R.string.overlay_close));
         close.action(() -> { openMenu = null; rebuild(); });
         put(close, x + (w - pad - closeSize) * scale, innerY, closeSize, closeSize);
         int cellH = drawer.optInt("rowHeight"), gap = drawer.optInt("gap");
@@ -298,7 +302,7 @@ final class BattlefieldOverlay extends FrameLayout {
     private void showLeaderHint() {
         removeCallbacks(fadeNotice);
         if (notice == null) {
-            notice = new TextView(getContext());
+            notice = new TextView(labelContext);
             notice.setText(R.string.overlay_choose_leader);
             notice.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
             notice.setTextColor(Color.WHITE);

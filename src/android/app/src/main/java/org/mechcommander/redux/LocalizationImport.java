@@ -15,7 +15,7 @@ final class LocalizationImport {
     private static final Set<Runnable> listeners = new HashSet<>();
     static boolean busy;
     static int stage;
-    static String error;
+    static Throwable error;
     static void observe(Runnable listener) { listeners.add(listener); listener.run(); }
     static void forget(Runnable listener) { listeners.remove(listener); }
     static void notifyChanged() { for (Runnable listener : new HashSet<>(listeners)) listener.run(); }
@@ -24,13 +24,13 @@ final class LocalizationImport {
         Context app = context.getApplicationContext();
         busy = true; error = null; stage = R.string.localization_copying; notifyChanged();
         WORKER.execute(() -> {
-            String failure = null;
+            Throwable failure = null;
             try {
                 org.json.JSONObject pack = LocalizationStore.importZip(app, uri,
                         message -> UI.post(() -> { stage = message; notifyChanged(); }));
                 LocalizationStore.saveDraft(app, new LocalizationStore.Selection(pack, true));
-            } catch (Exception | LinkageError e) { failure = e.getMessage() == null ? e.toString() : e.getMessage(); }
-            final String result = failure;
+            } catch (Exception | LinkageError e) { failure = e; }
+            final Throwable result = failure;
             UI.post(() -> { busy = false; error = result; notifyChanged(); });
         });
     }

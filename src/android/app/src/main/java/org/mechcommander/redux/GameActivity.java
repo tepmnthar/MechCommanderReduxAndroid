@@ -57,12 +57,12 @@ public final class GameActivity extends SDLActivity {
         touch.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (l != ol || t != ot || r != or || b != ob) overlay.foreground(resumed && hasWindowFocus());
         });
-        abortEntry = menuButton(R.string.pause_abort, () -> touch.pauseAction(true));
-        settingsEntry = menuButton(R.string.port_settings, () -> {
+        abortEntry = menuButton(() -> touch.pauseAction(true));
+        settingsEntry = menuButton(() -> {
             touch.cancelGesture();
             startActivity(new Intent(this, PortSettingsActivity.class));
         });
-        resumeEntry = menuButton(R.string.pause_resume, () -> touch.pauseAction(false));
+        resumeEntry = menuButton(() -> touch.pauseAction(false));
         if (Build.VERSION.SDK_INT >= 30) {
             mLayout.setOnApplyWindowInsetsListener((view, insets) -> {
                 if (insets.isVisible(WindowInsets.Type.statusBars()) ||
@@ -76,9 +76,8 @@ public final class GameActivity extends SDLActivity {
         }
     }
 
-    private Button menuButton(int label, Runnable action) {
+    private Button menuButton(Runnable action) {
         Button button = new Button(this);
-        button.setText(label);
         button.setAllCaps(false);
         button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         button.setLetterSpacing(0);
@@ -94,19 +93,33 @@ public final class GameActivity extends SDLActivity {
         return button;
     }
 
+    private static void setMenuText(Button button, Context labels, int resource) {
+        button.setTextLocales(labels.getResources().getConfiguration().getLocales());
+        button.setText(labels.getText(resource));
+    }
+
+    private void fitMenuText() {
+        if (settingsEntry.getVisibility() != View.VISIBLE) return;
+        int width = settingsEntry.getLayoutParams().width, height = settingsEntry.getLayoutParams().height;
+        Button[] buttons = {abortEntry, settingsEntry, resumeEntry};
+        Paint measure = new Paint(settingsEntry.getPaint());
+        float size = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16, getResources().getDisplayMetrics());
+        measure.setTextSize(size);
+        float longest = 1f;
+        for (Button button : buttons) {
+            if (button.getVisibility() == View.VISIBLE)
+                longest = Math.max(longest, measure.measureText(button.getText().toString()));
+        }
+        float fit = Math.min(1f, Math.min((width - 12f) / longest, height * .74f / measure.getFontSpacing()));
+        for (Button button : buttons)
+            button.setTextSize(TypedValue.COMPLEX_UNIT_PX, Math.max(1f, size * fit));
+    }
+
     // Positions come from the active Redux pane, including the SDL viewport transform.
     public void setPortSettingsEntry(int x, int y, int width, int height, boolean paused) {
         runOnUiThread(() -> {
             if (settingsEntry == null || isDestroyed()) return;
             Button[] buttons = {abortEntry, settingsEntry, resumeEntry};
-            Paint measure = new Paint(settingsEntry.getPaint());
-            float size = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16,
-                    getResources().getDisplayMetrics());
-            measure.setTextSize(size);
-            float longest = measure.measureText(settingsEntry.getText().toString());
-            if (paused) for (Button button : buttons)
-                longest = Math.max(longest, measure.measureText(button.getText().toString()));
-            float fit = Math.min(1f, Math.min((width - 12f) / longest, height * .74f / measure.getFontSpacing()));
             int gap = Math.round(width * .05f);
             for (int i = 0; i < buttons.length; i++) {
                 Button button = buttons[i];
@@ -114,13 +127,13 @@ public final class GameActivity extends SDLActivity {
                     button.setVisibility(View.GONE);
                     continue;
                 }
-                button.setTextSize(TypedValue.COMPLEX_UNIT_PX, Math.max(1f, size * fit));
                 RelativeLayout.LayoutParams params = new RelativeLayout.LayoutParams(width, height);
                 params.leftMargin = touch.getLeft() + x + (i - 1) * (width + gap);
                 params.topMargin = touch.getTop() + y;
                 button.setLayoutParams(params);
                 button.setVisibility(View.VISIBLE);
             }
+            fitMenuText();
         });
     }
 
@@ -215,8 +228,13 @@ public final class GameActivity extends SDLActivity {
         resumed = true;
         if (touch != null) {
             PortSettingsSnapshot settings = GameSettingsProvider.read(this);
+            Context labels = UiLanguage.context(this, settings.uiLanguage);
+            setMenuText(abortEntry, labels, R.string.pause_abort);
+            setMenuText(settingsEntry, labels, R.string.port_settings);
+            setMenuText(resumeEntry, labels, R.string.pause_resume);
+            fitMenuText();
             touch.setTouchEnabled(settings.touchEnabled);
-            overlay.configure(settings.showButtons, settings.buttonLayout, settings.opacityPercent / 100f);
+            overlay.configure(settings.showButtons, settings.buttonLayout, settings.opacityPercent / 100f, labels);
             overlay.foreground(hasWindowFocus());
             touch.doubleTapInterval = settings.doubleTapInterval;
             touch.holdDelay = settings.holdDelay;

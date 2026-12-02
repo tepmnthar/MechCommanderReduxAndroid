@@ -1,0 +1,12 @@
+<resources>
+    <string name="read_notice">查看声明</string>
+    <string name="notice_error">无法读取随附的声明。</string>
+    <string name="redux_role">游戏引擎及启动图标美术，基于 RevenantBob 与 Redux 贡献者的 b0ada64 版本。该版本附有法律声明，其中未指定引擎代码的许可证。</string>
+    <string name="gold_role">原作由 FASA Interactive 开发，MicroProse 于 1999 年发行。游戏内容和商标归各自权利人所有。</string>
+    <string name="sdl_role">提供安卓 Activity、视频、输入和音频支持。作者为 Sam Lantinga 与 SDL 贡献者，采用 zlib 许可证。</string>
+    <string name="llvm_role">提供 Android NDK r28c 中的共享 C++ 运行库，基于 LLVM 19.0.1，采用附 LLVM 例外条款的 Apache License 2.0。随附声明保留了早期版本的署名。</string>
+    <string name="hid_role">提供 SDL 3.4.12 中的人机接口设备支持。作者为 Alan Ott 及其他贡献者，此处按其 BSD 许可选项分发。</string>
+    <string name="yuv_role">提供 SDL 3.4.12 中的视频色彩转换。作者为 Adrien Descamps，采用 BSD 三条款许可证。</string>
+    <string name="sdl_parts_link"><a href="https://github.com/libsdl-org/SDL/tree/release-3.4.12/src">SDL 组件声明</a></string>
+    <string name="sdl_parts_role">SDL 3.4.12 随附的图像解码、图形头文件、输入、数学和标准库例程。</string>
+</resources>

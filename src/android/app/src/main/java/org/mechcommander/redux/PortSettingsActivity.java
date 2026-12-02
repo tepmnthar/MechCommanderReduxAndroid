@@ -1,7 +1,6 @@
 package org.mechcommander.redux;
 
 import android.Manifest;
-import android.app.Activity;
 import android.app.Dialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -13,9 +12,10 @@ import android.os.Environment;
 import android.provider.Settings;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.RadioGroup;
 
 /** All settings entry points run here, even if the native engine is unresponsive. */
-public final class PortSettingsActivity extends Activity {
+public final class PortSettingsActivity extends PortUiActivity {
     private static final int PICK_FOLDER = 1;
     private Dialog settings;
     private View filesPage;
@@ -32,10 +32,15 @@ public final class PortSettingsActivity extends Activity {
         if (state != null) section = state.getInt("section", section);
         settings = PortSettings.show(this, section);
         settings.setOnDismissListener(d -> finish());
+        if (state != null) {
+            View rail = settings.findViewById(R.id.section_rail);
+            rail.post(() -> rail.scrollTo(0, state.getInt("railScroll")));
+        }
     }
 
     @Override protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
+        state.putInt("railScroll", settings.findViewById(R.id.section_rail).getScrollY());
         android.widget.LinearLayout sections = settings.findViewById(R.id.sections);
         for (int i = 0; i < sections.getChildCount(); i++) {
             View link = sections.getChildAt(i);
@@ -58,6 +63,18 @@ public final class PortSettingsActivity extends Activity {
     }
 
     void bindLocalization(View page) { localization.bind(page); }
+
+    void bindLanguage(View page) {
+        RadioGroup choices = page.findViewById(R.id.ui_languages);
+        choices.check(UiLanguage.CHINESE.equals(UiLanguage.selected(this))
+                ? R.id.ui_chinese : R.id.ui_english);
+        choices.setOnCheckedChangeListener((group, id) -> {
+            String next = id == R.id.ui_chinese ? UiLanguage.CHINESE : UiLanguage.ENGLISH;
+            if (next.equals(UiLanguage.selected(this))) return;
+            PortSettings.preferences(this).edit().putString(UiLanguage.PREFERENCE, next).apply();
+            recreate();
+        });
+    }
 
     private boolean hasStorageAccess() {
         if (Build.VERSION.SDK_INT >= 30) return Environment.isExternalStorageManager();
@@ -99,6 +116,12 @@ public final class PortSettingsActivity extends Activity {
 
     @Override protected void onResume() { super.onResume(); refreshFiles(); localization.resume(); }
     @Override protected void onPause() { localization.pause(); super.onPause(); }
+
+    @Override protected void onDestroy() {
+        settings.setOnDismissListener(null);
+        settings.dismiss();
+        super.onDestroy();
+    }
 
     @Override public void onRequestPermissionsResult(int request, String[] names, int[] grants) {
         super.onRequestPermissionsResult(request, names, grants);

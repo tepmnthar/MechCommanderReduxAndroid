@@ -8,12 +8,13 @@ import android.view.ViewConfiguration;
 /** Immutable settings message between the launcher and the engine process. */
 final class PortSettingsSnapshot {
     private static final String HOLD_DELAY = "holdDelay", DOUBLE_TAP = "doubleTapInterval";
-    final String gameRoot, buttonLayout;
+    final String gameRoot, buttonLayout, uiLanguage;
     final boolean touchEnabled, showButtons, showFps;
     final int opacityPercent, holdDelay, doubleTapInterval;
 
     private PortSettingsSnapshot(Bundle values) {
         gameRoot = values.getString(PortSettings.GAME_ROOT, "");
+        uiLanguage = values.getString(UiLanguage.PREFERENCE, UiLanguage.ENGLISH);
         buttonLayout = values.getString(PortSettings.BUTTON_LAYOUT, PortSettings.DEFAULT_LAYOUT);
         touchEnabled = values.getBoolean(PortSettings.TOUCH_ENABLED, PortSettings.DEFAULT_TOUCH_ENABLED);
         showButtons = values.getBoolean(PortSettings.SHOW_BATTLEFIELD_BUTTONS, PortSettings.DEFAULT_SHOW_BUTTONS);
@@ -31,6 +32,7 @@ final class PortSettingsSnapshot {
     static PortSettingsSnapshot read(Context context) {
         SharedPreferences prefs = PortSettings.preferences(context);
         Bundle values = new Bundle();
+        values.putString(UiLanguage.PREFERENCE, UiLanguage.selected(context));
         values.putString(PortSettings.GAME_ROOT, prefs.getString(PortSettings.GAME_ROOT, ""));
         values.putString(PortSettings.BUTTON_LAYOUT, prefs.getString(PortSettings.BUTTON_LAYOUT, PortSettings.DEFAULT_LAYOUT));
         values.putBoolean(PortSettings.TOUCH_ENABLED, prefs.getBoolean(PortSettings.TOUCH_ENABLED, PortSettings.DEFAULT_TOUCH_ENABLED));
@@ -44,6 +46,7 @@ final class PortSettingsSnapshot {
 
     Bundle toBundle() {
         Bundle values = new Bundle();
+        values.putString(UiLanguage.PREFERENCE, uiLanguage);
         values.putString(PortSettings.GAME_ROOT, gameRoot);
         values.putString(PortSettings.BUTTON_LAYOUT, buttonLayout);
         values.putBoolean(PortSettings.TOUCH_ENABLED, touchEnabled);

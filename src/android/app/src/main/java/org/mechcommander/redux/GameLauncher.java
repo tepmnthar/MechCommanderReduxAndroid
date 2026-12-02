@@ -8,7 +8,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.Process;
 import android.os.SystemClock;
-import java.io.IOException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -25,7 +24,7 @@ final class GameLauncher {
     private static Job job;
     static final class Job {
         int stage = R.string.localization_preparing;
-        String error;
+        Throwable error;
         Intent ready;
         boolean finished;
     }
@@ -64,7 +63,7 @@ final class GameLauncher {
                     return;
                 }
                 String root = PortSettings.preferences(app).getString(PortSettings.GAME_ROOT, "");
-                if (root.isEmpty()) throw new IOException(app.getString(R.string.choose_folder_help));
+                if (root.isEmpty()) throw new UiFailure(R.string.choose_folder_help);
                 String directory = LocalizationStore.prepare(app, selection);
                 JSONObject record = new JSONObject().put("ticket", UUID.randomUUID().toString())
                         .put("root", root).put("localization", directory).put("package", selection.identity()).put("claimed", false);
@@ -73,7 +72,7 @@ final class GameLauncher {
                 if (previous != 0) Process.killProcess(previous);
                 long deadline = SystemClock.uptimeMillis() + 10000;
                 while (previous != 0 && enginePid(app) == previous) {
-                    if (SystemClock.uptimeMillis() >= deadline) throw new IOException("The previous engine did not exit");
+                    if (SystemClock.uptimeMillis() >= deadline) throw new UiFailure(R.string.error_previous_engine);
                     SystemClock.sleep(50);
                 }
                 LocalizationStore.publishLaunch(app, selection, apply, record);
@@ -82,7 +81,7 @@ final class GameLauncher {
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 UI.post(() -> { pending.ready = launch; pending.finished = true; changed(); });
             } catch (Exception | LinkageError e) {
-                UI.post(() -> { pending.error = e.getMessage() == null ? e.toString() : e.getMessage(); pending.finished = true; changed(); });
+                UI.post(() -> { pending.error = e; pending.finished = true; changed(); });
             }
         });
     }

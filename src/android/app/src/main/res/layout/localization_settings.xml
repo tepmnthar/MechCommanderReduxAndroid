@@ -8,8 +8,8 @@
     <TextView android:id="@+id/localization_status" style="@style/SettingsCopy" android:minHeight="40dp" android:accessibilityLiveRegion="polite" />
     <ProgressBar android:id="@+id/localization_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginVertical="7dp" android:indeterminate="true" android:visibility="gone" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="10dp">
-        <Button android:id="@+id/localization_import" style="@style/SettingsOption" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" android:textAllCaps="false" android:text="@string/localization_import" />
-        <Button android:id="@+id/localization_apply" style="@style/SettingsOption" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:minHeight="48dp" android:textAllCaps="false" android:backgroundTint="@color/localization_action_background" android:textColor="@color/localization_action_text" android:text="@string/localization_apply" />
+        <org.mechcommander.redux.SettingsActionButton android:id="@+id/localization_import" style="@style/SettingsOption" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" android:textAllCaps="false" android:text="@string/localization_import" />
+        <org.mechcommander.redux.SettingsActionButton android:id="@+id/localization_apply" style="@style/SettingsOption" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:minHeight="48dp" android:textAllCaps="false" android:backgroundTint="@color/localization_action_background" android:textColor="@color/localization_action_text" android:text="@string/localization_apply" />
     </LinearLayout>
     <TextView style="@style/SettingsCopy" android:layout_marginTop="10dp" android:text="@string/localization_restart_help" />
 </LinearLayout>

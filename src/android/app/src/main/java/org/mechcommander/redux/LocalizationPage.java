@@ -31,7 +31,7 @@ final class LocalizationPage {
                 LocalizationStore.Selection draft = LocalizationStore.draft(activity);
                 LocalizationStore.saveDraft(activity, new LocalizationStore.Selection(draft.pack, enabled));
                 LocalizationImport.error = null;
-            } catch (IOException e) { LocalizationImport.error = e.getMessage(); }
+            } catch (IOException e) { LocalizationImport.error = e; }
             refresh();
         });
         page.findViewById(R.id.localization_apply).setOnClickListener(v -> {
@@ -71,13 +71,13 @@ final class LocalizationPage {
             status.setTextAppearance(R.style.SettingsCopy);
             if (LocalizationImport.busy) status.setText(LocalizationImport.stage);
             else if (LocalizationImport.error != null) {
-                status.setText(activity.getString(R.string.localization_import_failed, LocalizationImport.error));
+                status.setText(activity.getString(R.string.localization_import_failed, UiFailure.describe(activity, LocalizationImport.error)));
                 status.setTextColor(0xffffb4a9);
             } else status.setText(!hasPackage ? R.string.localization_import_hint : pending ?
                     (draft.enabled ? R.string.localization_ready : R.string.localization_ready_disable) :
                     (draft.enabled ? R.string.localization_active : R.string.localization_disabled));
         } catch (IOException e) {
-            ((TextView) page.findViewById(R.id.localization_status)).setText(e.getMessage());
+            ((TextView) page.findViewById(R.id.localization_status)).setText(UiFailure.describe(activity, e));
         } finally { updating = false; }
     }
     void result(int result, Intent data) {

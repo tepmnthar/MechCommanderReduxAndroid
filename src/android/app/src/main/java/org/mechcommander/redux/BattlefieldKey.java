@@ -37,6 +37,7 @@ final class BattlefieldKey extends View {
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         setSoundEffectsEnabled(false);
         paint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        paint.setTextLocales(context.getResources().getConfiguration().getLocales());
     }
 
     void action(Runnable run) {

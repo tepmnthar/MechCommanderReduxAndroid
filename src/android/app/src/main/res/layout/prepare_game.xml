@@ -2,5 +2,5 @@
     <TextView style="@style/SettingsHeading" android:gravity="center" android:text="@string/localization_preparing_game" />
     <TextView android:id="@+id/prepare_status" style="@style/SettingsCopy" android:gravity="center" android:layout_marginTop="14dp" android:accessibilityLiveRegion="polite" />
     <ProgressBar android:id="@+id/prepare_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="240dp" android:layout_height="4dp" android:layout_marginTop="18dp" android:indeterminate="true" />
-    <Button android:id="@+id/prepare_settings" style="@style/SettingsOption" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:minHeight="48dp" android:textAllCaps="false" android:text="@string/port_settings" android:visibility="gone" />
+    <org.mechcommander.redux.SettingsActionButton android:id="@+id/prepare_settings" style="@style/SettingsOption" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:minHeight="48dp" android:textAllCaps="false" android:text="@string/port_settings" android:visibility="gone" />
 </LinearLayout>

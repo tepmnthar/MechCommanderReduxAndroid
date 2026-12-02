@@ -1,0 +1,16 @@
+<resources>
+    <string name="game_files">游戏文件</string>
+    <string name="choose_folder_help">请选择包含 MCX.EXE 的文件夹。Redux 会从中读取游戏文件，并将存档写入该文件夹。</string>
+    <string name="storage_access">允许访问存储空间</string>
+    <string name="choose_folder">选择游戏文件夹</string>
+    <string name="start_game">启动游戏</string>
+    <string name="restart_help">如果游戏正在运行，从这里启动会使用所选文件夹重新启动游戏。</string>
+    <string name="up_folder">上一级</string>
+    <string name="cancel_folder">取消</string>
+    <string name="use_folder">使用此文件夹</string>
+    <string name="storage_volumes">存储位置</string>
+    <string name="reading_folder">正在读取文件夹…</string>
+    <string name="cannot_list_folder">无法读取此文件夹。</string>
+    <string name="marker_found">此文件夹中有 MCX.EXE。</string>
+    <string name="marker_missing">此文件夹中未找到 MCX.EXE。</string>
+</resources>

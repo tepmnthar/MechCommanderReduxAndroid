@@ -90,12 +90,12 @@ final class BattlefieldLayout {
 
     private int color(String name) throws JSONException { return Color.parseColor(style.getString(name)); }
 
-    String label(JSONObject spec) {
+    int label(JSONObject spec) {
         return label(spec, "label");
     }
 
-    String label(JSONObject spec, String key) {
-        return context.getString(resource(spec.optString(key, spec.optString("label")), "string"));
+    int label(JSONObject spec, String key) {
+        return resource(spec.optString(key, spec.optString("label")), "string");
     }
 
     int icon(JSONObject spec) {

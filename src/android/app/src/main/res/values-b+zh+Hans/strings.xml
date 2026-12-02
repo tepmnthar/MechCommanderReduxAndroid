@@ -1,0 +1,17 @@
+<resources>
+    <string name="port_settings">移植版设置</string>
+    <string name="done">完成</string>
+    <string name="settings_language">语言</string>
+    <string name="settings_language_scope">用于安卓菜单和战场悬浮按钮。</string>
+    <string name="touch_controls">触摸控制</string>
+    <string name="touch_controls_help">用手势操作游戏。</string>
+    <string name="hold_delay">长按延迟</string>
+    <string name="hold_explanation">按住多久后可以拖动物品或框选单位。</string>
+    <string name="system_delay">使用安卓默认值</string>
+    <string name="custom_delay">自定义</string>
+    <string name="delay_ms">%1$d 毫秒</string>
+    <string name="double_tap">双击间隔</string>
+    <string name="double_tap_help">从第一次抬起手指到第二次按下之间允许的最长时间。</string>
+    <string name="pause_abort">Enter · 终止任务</string>
+    <string name="pause_resume">Esc · 继续任务</string>
+</resources>

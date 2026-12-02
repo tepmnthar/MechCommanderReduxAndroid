@@ -1,6 +1,5 @@
 package org.mechcommander.redux;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
@@ -20,7 +19,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /** Redux opens native filesystem paths directly, including for writes in the game directory. */
-public final class FolderPickerActivity extends Activity {
+public final class FolderPickerActivity extends PortUiActivity {
     private final LinkedHashMap<File, String> volumes = new LinkedHashMap<>();
     private final ExecutorService scanner = Executors.newSingleThreadExecutor();
     private final List<File> entries = new ArrayList<>();

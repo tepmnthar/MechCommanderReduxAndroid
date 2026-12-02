@@ -75,7 +75,8 @@ final class PortSettings {
             new Section(R.string.game_files, R.layout.game_files, activity::bindGameFiles),
             new Section(R.string.localization, R.layout.localization_settings, activity::bindLocalization),
             new Section(R.string.tutorial, R.layout.settings_article, PortSettingsContent::tutorial),
-            new Section(R.string.credits, R.layout.settings_article, PortSettingsContent::credits)
+            new Section(R.string.credits, R.layout.settings_article, PortSettingsContent::credits),
+            new Section(R.string.settings_language, R.layout.language_settings, activity::bindLanguage)
         };
     }
 
@@ -193,6 +194,9 @@ final class PortSettings {
             layoutOptions.setVisibility(shown ? View.VISIBLE : View.GONE);
         });
         RadioGroup layouts = page.findViewById(R.id.button_layout);
+        SettingsActionButton.keepEnglishSize(layouts.findViewById(R.id.layout_basic), R.string.overlay_basic);
+        SettingsActionButton.keepEnglishSize(layouts.findViewById(R.id.layout_advanced), R.string.overlay_advanced);
+        SettingsActionButton.keepEnglishSize(layouts.findViewById(R.id.layout_full), R.string.overlay_full);
         String preset = prefs.getString(BUTTON_LAYOUT, DEFAULT_LAYOUT);
         layouts.check("basic".equals(preset) ? R.id.layout_basic :
                 "advanced".equals(preset) ? R.id.layout_advanced : R.id.layout_full);
@@ -203,7 +207,7 @@ final class PortSettings {
         opacity.setProgress((prefs.getInt(OPACITY, DEFAULT_OPACITY) - 20) / 5);
         Runnable refresh = () -> {
             float alpha = (20 + opacity.getProgress() * 5) / 100f;
-            value.setText(String.format(java.util.Locale.getDefault(), "%.2f", alpha));
+            value.setText(String.format(context.getResources().getConfiguration().getLocales().get(0), "%.2f", alpha));
         };
         refresh.run();
         opacity.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
