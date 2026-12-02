@@ -154,21 +154,6 @@ auto MCFloatHelp::SetHelpText(std::string_view text) -> void
     font->Scaled = false;
     const int32_t textWidth = font->PrintWidth(HelpText, true) + 4;
 
-    if (Width() == textWidth)
-    {
-        // (The original compared the height with 6 a line here, the font's height when it was written.)
-        int32_t lineHeight = 6;
-
-        if (font->Scaled != 0)
-        {
-            lineHeight = static_cast<int16_t>(static_cast<int32_t>(std::floor(font->Scale * 6.0f)));
-        }
-
-        if (Height() == numLines * lineHeight)
-        {
-            return;
-        }
-    }
-
-    Resize(textWidth, (ScaledFontHeight(*font) + 2) * numLines);
+    const int32_t textHeight = (ScaledFontHeight(*font) + 2) * numLines;
+    if (Width() != textWidth || Height() != textHeight) Resize(textWidth, textHeight);
 }

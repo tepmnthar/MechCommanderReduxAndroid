@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "object/MCMasterComponent.h"
+#include "gui/MCTextCodec.h"
 #include "lib/MCFatal.h"
 #include "lib/MCFile.h"
 
@@ -16,6 +17,16 @@ int32_t MasterInnerSphereAntiMissileSystemID = -1;
 
 namespace
 {
+    std::string ComponentLabel(std::string_view text, size_t maxCharacters)
+    {
+        size_t bytes = 0;
+        for (size_t count = 0; count < maxCharacters && bytes < text.size(); ++count)
+        {
+            bytes += MCText::Next(text.substr(bytes)).Bytes;
+        }
+        return std::string(text.substr(0, bytes));
+    }
+
     /// <summary>The fields of a row as strtok splits it at commas: runs of commas separate, empty fields vanish.</summary>
     class MCCsvFields
     {
@@ -97,8 +108,8 @@ auto MCMasterComponent::InitExcel(std::string_view dataLine, float weaponRangeFa
         return 0;
     }
 
-    Name = field.substr(0, 30);
-    Abbreviation = fields.Next().substr(0, 15);
+    Name = ComponentLabel(field, 30);
+    Abbreviation = ComponentLabel(fields.Next(), 15);
     field = fields.Next();
     const auto form = std::ranges::find(ComponentFormString, field);
 

@@ -15,17 +15,16 @@ public:
     /// <summary>Reads the string table of an executable on disk.</summary>
     static std::expected<MCStringTable, std::string> Load(const std::filesystem::path& path);
 
-    /// <summary>String <paramref name="id"/> in Windows-1252, or none when there is none.</summary>
+    /// <summary>String <paramref name="id"/> in UTF-8, or none when there is none.</summary>
     std::optional<std::string> Find(uint32_t id) const;
 
     /// <summary>How many strings there are.</summary>
     size_t Count() const { return _Strings.size(); }
 
     /// <summary>
-    /// <c>LoadStringA</c>: copies string <paramref name="id"/> into <paramref name="buffer"/>, cut to its size - 1
-    /// characters and terminated.
+    /// <c>LoadStringA</c>: copies string <paramref name="id"/> into <paramref name="buffer"/>, cut at a character boundary to leave space for the terminator.
     /// </summary>
-    /// <returns>The characters copied (0 when there is no such string).</returns>
+    /// <returns>The UTF-8 bytes copied (0 when there is no such string).</returns>
     int32_t LoadString(uint32_t id, std::span<char> buffer) const;
 
     /// <summary>The game executable's table: MCX.EXE in the game folder, read on first use (empty if it can't be).
@@ -33,5 +32,6 @@ public:
     static const MCStringTable& Game();
 
 private:
+    bool _LocalizationEnabled = false;
     std::unordered_map<uint32_t, std::string> _Strings;
 };

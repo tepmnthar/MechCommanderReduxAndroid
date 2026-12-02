@@ -9,6 +9,7 @@
         <activity android:name=".GameActivity" android:exported="false" android:process=":engine"
             android:screenOrientation="sensorLandscape" android:configChanges="layoutDirection|locale|fontScale|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation|density" />
         <activity android:name=".PrepareActivity" android:screenOrientation="sensorLandscape"
+            android:taskAffinity="${applicationId}.launcher" android:excludeFromRecents="true"
             android:exported="true" android:launchMode="singleTop">
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
             <intent-filter>

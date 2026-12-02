@@ -66,6 +66,8 @@ public:
     bool Scaled = true;
 
 private:
+    int32_t PrintGlyph(uint32_t cp, MCPane& pane);
+
     /// <summary>The strokes of <paramref name="letter"/> (looked up once), or empty.</summary>
     std::span<const uint8_t> Find(uint8_t letter);
 

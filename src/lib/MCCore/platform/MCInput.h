@@ -37,7 +37,7 @@ using MCWindowProc = std::function<int32_t(uint32_t message, uint32_t wParam, in
 /// (x low word, y high word, signed), both on the logical screen: window pixels mapped through the display's
 /// letterbox, so the game sees 640x480 (or whatever the screen is) whatever the window's size.</para>
 /// <para>What is sent: WM_KEYDOWN/WM_KEYUP, WM_SYSKEYDOWN/WM_SYSKEYUP (Alt held without Ctrl, or F10),
-/// WM_CHAR (typed text in Windows-1252, plus the control characters Windows makes for Backspace, Tab, Enter,
+/// WM_CHAR (legacy font slots or Unicode scalars outside Windows-1252, plus the control characters Windows makes for Backspace, Tab, Enter,
 /// Escape and Ctrl+letter), WM_MOUSEMOVE, WM_[LRM]BUTTONDOWN/UP, WM_[LRM]BUTTONDBLCLK (the window class had
 /// CS_DBLCLKS), WM_MOUSEWHEEL, WM_ACTIVATEAPP (focus gained/lost, on change only), WM_PAINT (exposed),
 /// WM_CLOSE / WM_DESTROY, and whatever <see cref="PostMessage"/> queued.</para>

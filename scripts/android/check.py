@@ -13,7 +13,7 @@ RES = ANDROID / 'app/src/main/res'
 
 def main():
     version = json.loads((ROOT / 'version.json').read_text())['version']
-    assert re.fullmatch(r'\d+\.\d+\.\d+', version), 'Invalid release version'
+    assert re.fullmatch(r'\d+\.\d+\.\d+(?:-preview\.\d+)?', version), 'Invalid release version'
     entries = re.findall(r'^MC_TOUCH_ACTION\((\w+),\s*(\w+),\s*(\d+)\)$',
                          (ANDROID / 'TouchActions.def').read_text(), re.M)
     assert len(entries) == 21, 'Review protocol compatibility when adding actions'
@@ -52,7 +52,7 @@ def main():
                 check_references(item)
     check_references(layout)
     tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).decode().split('\0')
-    forbidden = {'.fst', '.pak', '.pkk', '.mpk', '.smk', '.sav', '.rar', '.apk', '.aab', '.keystore', '.jks', '.p12', '.pfx'}
+    forbidden = {'.fst', '.pak', '.pkk', '.sol', '.mpk', '.smk', '.sav', '.mcz4', '.rar', '.apk', '.aab', '.keystore', '.jks', '.p12', '.pfx'}
     for name in filter(None, tracked):
         assert Path(name).suffix.lower() not in forbidden, 'Local/game artifact tracked: ' + name
         assert Path(name).name.lower() not in {'mcx.exe', 'local.properties', 'keystore.properties'}, name

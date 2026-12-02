@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "gui/MCTextCodec.h"
 #include "platform/MCInput.h"
 #include "platform/MCDisplay.h"
 
@@ -519,44 +520,7 @@ namespace
         }
     }
 
-    /// <summary>The code points of UTF-8 text.</summary>
-    std::vector<uint32_t> decodeUtf8(std::string_view text)
-    {
-        std::vector<uint32_t> codePoints;
-        size_t at = 0;
-        const auto byte = [&](size_t index) { return static_cast<uint8_t>(text[index]); };
 
-        while (at < text.size())
-        {
-            uint32_t c = byte(at++);
-            int extra = 0;
-
-            if (c >= 0xf0)
-            {
-                c &= 0x07;
-                extra = 3;
-            }
-            else if (c >= 0xe0)
-            {
-                c &= 0x0f;
-                extra = 2;
-            }
-            else if (c >= 0xc0)
-            {
-                c &= 0x1f;
-                extra = 1;
-            }
-
-            for (; extra > 0 && at < text.size() && (byte(at) & 0xc0) == 0x80; extra--)
-            {
-                c = (c << 6) | (byte(at++) & 0x3f);
-            }
-
-            codePoints.push_back(c);
-        }
-
-        return codePoints;
-    }
 }
 
 namespace MCInput
@@ -881,14 +845,12 @@ namespace MCInput
                 break;
             case SDL_EVENT_TEXT_INPUT:
             {
-                for (uint32_t codePoint : decodeUtf8(event.text.text))
+                std::string_view text(event.text.text);
+                while (!text.empty())
                 {
-                    int character = CodePointToWindows1252(codePoint);
-
-                    if (character >= FirstPrintable)
-                    {
-                        send(WM_CHAR, static_cast<uint32_t>(character), 1);
-                    }
+                    const auto [glyph, bytes] = MCText::NextUtf8(text);
+                    if (glyph >= FirstPrintable && (glyph <= 255 || mcloc::IsActive())) send(WM_CHAR, glyph, 1);
+                    text.remove_prefix(bytes);
                 }
                 break;
             }

@@ -91,6 +91,8 @@ public:
     uint8_t ShiftKey = 0;
     /// <summary>The character or virtual-key code of a key event (the message's wParam, low byte).</summary>
     uint8_t Key = 0;
+    // A committed character outside the legacy code page.
+    uint32_t TextScalar = 0;
     /// <summary>The key's scan code (bits 16..24 of the message's lParam).</summary>
     int16_t ScanCode = 0;
     /// <summary>The cursor position, in screen-window coordinates.</summary>

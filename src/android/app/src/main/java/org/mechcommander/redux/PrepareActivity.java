@@ -1,57 +1,59 @@
 package org.mechcommander.redux;
 
 import android.app.Activity;
-import android.app.ActivityManager;
 import android.content.Intent;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
-import android.os.Process;
-import java.util.List;
+import android.view.View;
+import android.widget.TextView;
 
-/** Home-screen entry point. Only an explicit Start game from settings replaces a live session. */
+/** Home-screen entry point and main-process preparation progress. */
 public final class PrepareActivity extends Activity {
+    private boolean resumed;
+    private final Runnable update = this::refresh;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        String root = PortSettings.preferences(this).getString(PortSettings.GAME_ROOT, "");
-        if (root.isEmpty()) {
-            startActivity(new Intent(this, PortSettingsActivity.class).putExtra("gameFiles", true));
-        } else {
-            startActivity(new Intent(this, GameActivity.class)
-                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN |
+                View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+        if (PortSettings.preferences(this).getString(PortSettings.GAME_ROOT, "").isEmpty()) {
+            startActivity(new Intent(this, PortSettingsActivity.class).putExtra("gameFiles", true)); finish(); return;
         }
-        finish();
+        setContentView(R.layout.prepare_game);
+        findViewById(R.id.prepare_settings).setOnClickListener(v -> {
+            GameLauncher.Job job = GameLauncher.current();
+            if (job != null && job.finished) GameLauncher.consume(job);
+            startActivity(new Intent(this, PortSettingsActivity.class).putExtra("localization", true)); finish();
+        });
+        beginLaunch(state == null);
     }
-
-    private static int enginePid(Activity activity) {
-        String engine = activity.getPackageName() + ":engine";
-        List<ActivityManager.RunningAppProcessInfo> processes =
-                activity.getSystemService(ActivityManager.class).getRunningAppProcesses();
-        if (processes != null) {
-            for (ActivityManager.RunningAppProcessInfo process : processes) {
-                if (process.uid == Process.myUid() && engine.equals(process.processName)) return process.pid;
-            }
-        }
-        return 0;
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        beginLaunch(true);
+        refresh();
     }
-
-    static void startFromSettings(PortSettingsActivity activity) {
-        int previous = enginePid(activity);
-        if (previous != 0) Process.killProcess(previous);
-        // A blocked native thread cannot acknowledge a quit request. Wait for Android to
-        // retire this PID before starting a new task with freshly read arguments.
-        new Runnable() {
-            final Handler handler = new Handler(Looper.getMainLooper());
-            @Override public void run() {
-                if (activity.isDestroyed() || activity.isFinishing()) return;
-                if (previous != 0 && enginePid(activity) == previous) {
-                    handler.postDelayed(this, 50);
-                    return;
-                }
-                activity.startActivity(new Intent(activity, GameActivity.class)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
-                activity.finish();
-            }
-        }.run();
+    private void beginLaunch(boolean newRequest) {
+        GameLauncher.Job previous = GameLauncher.current();
+        // A fresh request retries an abandoned result; recreation joins in-flight work.
+        if (newRequest && previous != null && previous.finished) GameLauncher.consume(previous);
+        GameLauncher.begin(this, getIntent().getBooleanExtra("restart", false), getIntent().getBooleanExtra("applyLocalization", false));
+    }
+    private void refresh() {
+        if (isFinishing() || !resumed) return;
+        GameLauncher.Job job = GameLauncher.current();
+        if (job == null) return;
+        if (job.ready != null) { startActivity(job.ready); GameLauncher.consume(job); finish(); return; }
+        TextView status = findViewById(R.id.prepare_status);
+        if (status == null) return;
+        status.setText(job.error == null ? getString(job.stage) : getString(R.string.localization_start_failed, job.error));
+        findViewById(R.id.prepare_progress).setVisibility(job.finished ? View.GONE : View.VISIBLE);
+        findViewById(R.id.prepare_settings).setVisibility(job.finished ? View.VISIBLE : View.GONE);
+    }
+    @Override protected void onResume() { super.onResume(); resumed = true; GameLauncher.observe(update); refresh(); }
+    @Override protected void onPause() { resumed = false; GameLauncher.forget(update); super.onPause(); }
+    static void startFromSettings(PortSettingsActivity activity) { startFromSettings(activity, false); }
+    static void startFromSettings(PortSettingsActivity activity, boolean localization) {
+        activity.startActivity(new Intent(activity, PrepareActivity.class).putExtra("restart", true)
+                .putExtra("applyLocalization", localization).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        activity.finish();
     }
 }

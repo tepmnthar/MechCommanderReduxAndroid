@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "gui/MCTextCodec.h"
 #include "gui/MCGuiScrollTextObject.h"
 #include "gui/MCGuiFont.h"
 #include "gui/MCGuiSystem.h"
@@ -162,7 +163,7 @@ auto MCGuiScrollTextObject::OnDestroy() -> void
 
 auto MCGuiScrollTextObject::LineHeight() const -> int32_t
 {
-    return Fonts[0][FontIndex]->Height() + 2;
+    return Fonts[0][FontIndex]->Height(TextBuffer) + 2;
 }
 
 auto MCGuiScrollTextObject::Draw() -> void
@@ -343,29 +344,16 @@ auto MCGuiScrollTextObject::PrintWrapped(std::string_view line, uint8_t color, i
 
     while (true)
     {
-        std::shared_ptr<MCGuiFont> font = Fonts[0][FontIndex];
-        size_t split = std::string_view::npos;
-
-        if (font->Width(line) > wrapWidth - 6)
-        {
-            // Cut at the last space, then at earlier spaces until the piece fits. When even the first word doesn't
-            // fit, the whole rest is printed as one line.
-            split = line.rfind(' ');
-
-            while (split != std::string_view::npos && font->Width(line.substr(0, split)) > wrapWidth - 6)
-            {
-                split = line.substr(0, split).rfind(' ');
-            }
-        }
-
-        if (split == std::string_view::npos)
+        const auto& font = Fonts[0][FontIndex];
+        const int fit = font->CharactersToWidth(line, wrapWidth - 6, true);
+        if (fit < 0 || static_cast<size_t>(fit) == line.size())
         {
             Print(line, color);
             return;
         }
-
-        Print(line.substr(0, split), color);
-        line.remove_prefix(split + 1);
+        const size_t cut = static_cast<size_t>(fit);
+        Print(line.substr(0, cut), color);
+        line.remove_prefix(cut + (line[cut] == ' ' ? 1 : 0));
     }
 }
 

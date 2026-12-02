@@ -11,6 +11,12 @@ Game files are **not included**. Select your own complete MechCommander Gold fol
 The game reads and writes in that folder; saves follow the game's configured save path.
 Long-press the application icon → **Port settings** to change the folder if the engine cannot start.
 
+Optional localization packages can be imported in **Port settings → Localization → Import ZIP**.
+Use **Apply and restart** to enable, change or disable a package. Unsaved progress will be lost.
+Packages are prepared in private app storage; game files and saves stay in the selected game folder.
+No translation package is included. Package authors can use the
+[localization pack Skill](skills/mcg-localization-pack/SKILL.md).
+
 ## Build
 
 Install JDK **17 or newer** and the Android SDK command-line tools, then:

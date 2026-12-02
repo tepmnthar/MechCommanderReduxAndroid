@@ -21,7 +21,7 @@ auto MCGuiTransparentTextObject::Init(int32_t xPos, int32_t yPos, int32_t width,
 
 auto MCGuiTransparentTextObject::Draw() -> void
 {
-    const int32_t lineHeight = LgGreyFont->Height();
+    const int32_t lineHeight = LgGreyFont->Height(Text);
     VfxPaneWipe(DisplayPort->Frame(), 0xff);
     int32_t lineY = 0;
 
@@ -57,7 +57,7 @@ auto MCGuiTransparentTextObject::Display() -> void
 auto MCGuiTransparentTextObject::SetText(std::string_view newText) -> void
 {
     Text = newText.substr(0, newText.find('\0'));
-    const int32_t lineHeight = LgGreyFont->Height();
+    const int32_t lineHeight = LgGreyFont->Height(Text);
     int32_t textHeight = 0;
     int32_t textWidth = 0;
 

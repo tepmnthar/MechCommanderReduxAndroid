@@ -106,7 +106,7 @@ auto MCReusableDialog::Draw() -> void
         while (fit > 0 && fit <= rest.size())
         {
             MedBlueFont->WriteString(_Port->Frame(), 0xc, lineY, rest.substr(0, fit));
-            rest = rest.substr(fit < rest.size() ? fit + 1 : fit);
+            rest = rest.substr(fit + (fit < rest.size() && rest[fit] == ' '));
             fit = static_cast<size_t>(MedBlueFont->CharactersToWidth(rest, WrapWidth(), true));
             lineY += TextLineHeight();
         }
@@ -209,7 +209,7 @@ auto MCReusableDialog::SetText(std::string_view newText) -> void
 
     while (fit >= 1 && fit < rest.size())
     {
-        rest = rest.substr(fit + 1);
+        rest = rest.substr(fit + (rest[fit] == ' '));
         lines++;
         fit = static_cast<size_t>(MedBlueFont->CharactersToWidth(rest, WrapWidth(), true));
     }
@@ -304,7 +304,7 @@ auto MCRefitDialog::WrapText(std::string_view text, int32_t yPos) -> int32_t
             break;
         }
 
-        text = text.substr(fit + 1);
+        text = text.substr(fit + (text[fit] == ' '));
         fit = static_cast<size_t>(MedBlueFont->CharactersToWidth(text, WrapWidth(), true));
     }
 

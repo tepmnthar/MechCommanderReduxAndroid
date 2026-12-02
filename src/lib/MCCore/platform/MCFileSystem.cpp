@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "platform/MCFileSystem.h"
+#include "Localization.h"
 #include "main/MCGameContext.h"
 
 namespace
@@ -209,6 +210,11 @@ const std::filesystem::path& MCDiskFileSource::UserRoot() const
 
 std::filesystem::path MCDiskFileSource::Resolve(std::string_view gamePath)
 {
+    if (const auto pack = mcloc::Active())
+    {
+        if (pack->Hidden(gamePath)) return pack->Root() / "unavailable" / MCFileSystem::FromUtf8(mcloc::Package::Normalize(gamePath));
+        if (const auto localized = pack->File(gamePath)) return *localized;
+    }
     if (HasOverlay(gamePath))
     {
         std::filesystem::path user = ResolveFrom(_UserRoot, gamePath);
@@ -225,6 +231,21 @@ std::filesystem::path MCDiskFileSource::Resolve(std::string_view gamePath)
 
 std::filesystem::path MCDiskFileSource::ResolveWrite(std::string_view gamePath, bool copyExisting)
 {
+    if (const auto pack = mcloc::Active())
+    {
+        if (const auto writable = pack->WritableFile(gamePath))
+        {
+            // Select the run directory even for files absent from the package. Errors must not fall back to user/data.
+            std::error_code error;
+            std::filesystem::create_directories(writable->parent_path(), error);
+            if (copyExisting && !std::filesystem::exists(*writable, error))
+            {
+                const auto source = Resolve(gamePath);
+                if (std::filesystem::is_regular_file(source, error)) std::filesystem::copy_file(source, *writable, error);
+            }
+            return *writable;
+        }
+    }
     if (!HasOverlay(gamePath))
     {
         return ResolveFrom(_Root, gamePath);
@@ -304,6 +325,18 @@ std::vector<MCFoundFile> MCDiskFileSource::FindFileSources(std::string_view game
     }
 
     AddMatches(ResolveFrom(_Root, folder), pattern, files, false);
+    if (const auto pack = mcloc::Active())
+    {
+        for (const auto& name : pack->FilesIn(folder))
+        {
+            if (!MCFileSystem::WildcardMatch(pattern, name)) continue;
+            const auto found = std::ranges::find_if(files, [&](const MCFoundFile& other)
+                { return MCPort::StrICmp(other.Name, name) == 0; });
+            if (found == files.end()) files.push_back(MCFoundFile{.Name = name, .InUserFolder = true});
+            else found->InUserFolder = true;
+        }
+        std::erase_if(files, [&](const MCFoundFile& entry) { return pack->Hidden((folder.empty() ? "" : folder + "/") + entry.Name); });
+    }
     return files;
 }
 
@@ -315,12 +348,14 @@ bool MCDiskFileSource::Exists(std::string_view gamePath)
 
 bool MCDiskFileSource::RemoveFile(std::string_view gamePath)
 {
+    if (const auto pack = mcloc::Active(); pack && pack->WritableFile(gamePath)) return pack->RemoveFile(gamePath);
     std::error_code error;
     return std::filesystem::remove(ResolveWrite(gamePath, false), error);
 }
 
 bool MCDiskFileSource::RemoveSave(std::string_view gamePath)
 {
+    if (const auto pack = mcloc::Active(); pack && pack->WritableFile(gamePath)) return pack->RemoveFile(gamePath);
     std::error_code error;
 
     if (HasOverlay(gamePath))
@@ -334,6 +369,11 @@ bool MCDiskFileSource::RemoveSave(std::string_view gamePath)
 
 bool MCDiskFileSource::RenameFile(std::string_view fromGamePath, std::string_view toGamePath)
 {
+    if (const auto pack = mcloc::Active(); pack && (pack->WritableFile(fromGamePath) || pack->WritableFile(toGamePath)))
+    {
+        if (mcloc::Package::Normalize(fromGamePath) == mcloc::Package::Normalize(toGamePath)) return Exists(fromGamePath);
+        return CopyFile(fromGamePath, toGamePath) && RemoveFile(fromGamePath);
+    }
     std::error_code error;
     std::filesystem::rename(ResolveWrite(fromGamePath, true), ResolveWrite(toGamePath, false), error);
     return !error;

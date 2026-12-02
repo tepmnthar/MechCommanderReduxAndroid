@@ -1,5 +1,7 @@
 #include "stdafx.h"
+#include "gui/MCTextCodec.h"
 #include "platform/MCStringTable.h"
+#include "Localization.h"
 #include "platform/MCFileSystem.h"
 #include "platform/MCInput.h"
 
@@ -210,8 +212,23 @@ std::expected<MCStringTable, std::string> MCStringTable::Parse(std::span<const u
 
                     for (uint16_t c = 0; c < length; c++)
                     {
-                        int code = MCInput::CodePointToWindows1252(reader.U16(position + c * 2u));
-                        text.push_back(static_cast<char>(code < 0 ? '?' : code));
+                        if (!mcloc::Active())
+                        {
+                            const int code = MCInput::CodePointToWindows1252(reader.U16(position + c * 2u));
+                            text.push_back(static_cast<char>(code < 0 ? '?' : code));
+                            continue;
+                        }
+                        uint32_t cp = reader.U16(position + c * 2u);
+                        if (cp >= 0xd800 && cp <= 0xdbff && c + 1 < length)
+                        {
+                            const uint32_t low = reader.U16(position + (c + 1u) * 2u);
+                            if (low >= 0xdc00 && low <= 0xdfff)
+                            {
+                                cp = 0x10000 + ((cp - 0xd800) << 10) + low - 0xdc00;
+                                ++c;
+                            }
+                        }
+                        MCText::Append(text, cp >= 0xd800 && cp <= 0xdfff ? 0xfffd : cp);
                     }
 
                     table._Strings[(blockId - 1) * 16 + i] = std::move(text);
@@ -240,6 +257,9 @@ std::expected<MCStringTable, std::string> MCStringTable::Load(const std::filesys
 
 std::optional<std::string> MCStringTable::Find(uint32_t id) const
 {
+    if (_LocalizationEnabled)
+        if (const auto pack = mcloc::Active())
+            if (auto translated = pack->Text("mcx", id)) return translated;
     auto found = _Strings.find(id);
     return found == _Strings.end() ? std::nullopt : std::optional<std::string>(found->second);
 }
@@ -251,16 +271,16 @@ int32_t MCStringTable::LoadString(uint32_t id, std::span<char> buffer) const
         return 0;
     }
 
-    const auto found = _Strings.find(id);
+    const auto found = Find(id);
 
-    if (found == _Strings.end())
+    if (!found)
     {
         buffer[0] = '\0';
         return 0;
     }
 
-    const std::string& text = found->second;
-    const size_t count = std::min(text.size(), buffer.size() - 1);
+    const std::string& text = *found;
+    const size_t count = MCText::Prefix(text, buffer.size() - 1);
     std::memcpy(buffer.data(), text.data(), count);
     buffer[count] = '\0';
     return static_cast<int32_t>(count);
@@ -271,7 +291,9 @@ const MCStringTable& MCStringTable::Game()
     static const MCStringTable table = []()
     {
         auto loaded = Load(MCFileSystem::Resolve("MCX.EXE"));
-        return loaded ? std::move(*loaded) : MCStringTable();
+        auto result = loaded ? std::move(*loaded) : MCStringTable();
+        result._LocalizationEnabled = true;
+        return result;
     }();
     return table;
 }

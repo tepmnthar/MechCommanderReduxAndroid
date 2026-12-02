@@ -1,4 +1,6 @@
 #include "stdafx.h"
+#include "gui/MCTextCodec.h"
+#include "gui/MCBitmapFont.h"
 #include "engine/MCFont.h"
 #include "lib/MCFile.h"
 #include "main/MCGamePaths.h"
@@ -30,9 +32,9 @@ MCFont::MCFont(std::vector<uint8_t> data) : _Data(std::move(data))
     // The tallest letter, 0xFF not counted.
     for (size_t letter = 0; _Data[letter] != 0; letter = NextLetter(_Data, letter))
     {
-        if (_Data[letter] != 0xff && FontHeight <= _Data[letter + 2])
+        if (_Data[letter] != 0xff)
         {
-            FontHeight = _Data[letter + 2];
+            FontHeight = std::max(FontHeight, _Data[letter + 2]);
         }
     }
 }
@@ -49,7 +51,8 @@ auto MCFont::Create(std::string_view fontName) -> std::expected<std::unique_ptr<
 
     std::vector<uint8_t> data(file.FileSize());
     file.Read(data);
-    return std::make_unique<MCFont>(std::move(data));
+    auto font = std::make_unique<MCFont>(std::move(data));
+    return font;
 }
 
 auto MCFont::Find(uint8_t letter) -> std::span<const uint8_t>
@@ -122,12 +125,16 @@ auto MCFont::PrintWidth(uint8_t letter) -> int32_t
 auto MCFont::PrintWidth(std::string_view text, bool multiLine) -> int32_t
 {
     int32_t width = 0;
+    const int latinHeight = ScaledSize(FontHeight ? FontHeight : 8);
+    const int tier = MCBitmapFont::Tier(latinHeight);
 
     if (!multiLine)
     {
-        for (const char c : text)
+        while (!text.empty())
         {
-            width += PrintWidth(static_cast<uint8_t>(c));
+            const auto [c, bytes] = MCText::NextFontGlyph(text);
+            text.remove_prefix(bytes);
+            width += MCText::UsesBitmapFont(c) ? (latinHeight * MCBitmapFont::Advance(c, tier) / tier) : PrintWidth(static_cast<uint8_t>(c));
         }
 
         return width;
@@ -135,8 +142,10 @@ auto MCFont::PrintWidth(std::string_view text, bool multiLine) -> int32_t
 
     int32_t widest = 0;
 
-    for (const char c : text)
+    while (!text.empty())
     {
+        const auto [c, bytes] = MCText::NextFontGlyph(text);
+        text.remove_prefix(bytes);
         if (c == '\n')
         {
             widest = std::max(widest, width);
@@ -144,7 +153,7 @@ auto MCFont::PrintWidth(std::string_view text, bool multiLine) -> int32_t
         }
         else
         {
-            width += PrintWidth(static_cast<uint8_t>(c));
+            width += MCText::UsesBitmapFont(c) ? (latinHeight * MCBitmapFont::Advance(c, tier) / tier) : PrintWidth(static_cast<uint8_t>(c));
         }
     }
 
@@ -182,6 +191,13 @@ auto MCFont::Print(uint8_t letter, MCPane& pane) -> int32_t
     return width;
 }
 
+int32_t MCFont::PrintGlyph(uint32_t cp, MCPane& pane)
+{
+    if (!MCText::UsesBitmapFont(cp)) return Print(static_cast<uint8_t>(cp), pane);
+    const int latinHeight = ScaledSize(FontHeight ? FontHeight : 8);
+    return MCBitmapFont::Draw(pane, CurX, CurY, cp, MCBitmapFont::Tier(latinHeight), Color, latinHeight);
+}
+
 auto MCFont::Print(std::string_view text, int32_t newColor, MCPane& pane) -> void
 {
     if (newColor != -1)
@@ -189,15 +205,17 @@ auto MCFont::Print(std::string_view text, int32_t newColor, MCPane& pane) -> voi
         Color = newColor;
     }
 
-    for (const char c : text)
+    while (!text.empty())
     {
+        const auto [c, bytes] = MCText::NextFontGlyph(text);
+        text.remove_prefix(bytes);
         // A NUL ends the text, as in the original's C string.
         if (c == 0)
         {
             break;
         }
 
-        CurX += Print(static_cast<uint8_t>(c), pane);
+        CurX += PrintGlyph(c, pane);
     }
 }
 
@@ -217,15 +235,17 @@ auto MCFont::PrintToNewline(std::string_view text, int32_t newColor, MCPane& pan
         Color = newColor;
     }
 
-    for (const char c : text)
+    while (!text.empty())
     {
+        const auto [c, bytes] = MCText::NextFontGlyph(text);
+        text.remove_prefix(bytes);
         if (c == 0 || c == '\n')
         {
             break;
         }
 
-        CurX += Print(static_cast<uint8_t>(c), pane);
-        count++;
+        CurX += PrintGlyph(c, pane);
+        count += static_cast<int>(bytes);
     }
 
     return count;

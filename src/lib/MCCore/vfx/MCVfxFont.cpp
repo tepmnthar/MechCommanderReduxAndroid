@@ -1,4 +1,6 @@
 #include "stdafx.h"
+#include "gui/MCTextCodec.h"
+#include "gui/MCBitmapFont.h"
 #include "vfx/MCVfxClip.h"
 
 // VFX's bitmap-font routines (vfxa.asm in MCX.EXE). The game's aFont (engine\font.cpp) loads data\fonts\*.fnt whole
@@ -164,17 +166,38 @@ int32_t VfxCharacterDraw(const MCPane& pane, int32_t x, int32_t y, std::span<con
 void VfxStringDraw(const MCPane& pane, int32_t x, int32_t y, std::span<const uint8_t> font, std::string_view string,
                    std::optional<MCColorTable> colorTranslate)
 {
-    // OB-124: the asm drew the first character before looking for the terminator (an empty string drew character
-    // 0), and moved x back by a negative (error) result.
-    for (const char c : string)
+    if (font.size() < 0x10) return;
+    // Match the foreground of this FNT (including the coloured logistics fonts).
+    int ink = -1;
+    int shadow = 255;
+    while (!string.empty())
     {
-        const int32_t width = VfxCharacterDraw(pane, x, y, font, static_cast<uint8_t>(c), colorTranslate);
-
-        if (width < 0)
+        const auto [cp, bytes] = MCText::NextFontGlyph(string);
+        string.remove_prefix(bytes);
+        if (MCText::UsesBitmapFont(cp))
         {
-            return;
+            if (ink < 0)
+            {
+                ink = 31;
+                if (const int w = VfxCharacterWidth(font, 'M'); w > 0)
+                {
+                    const auto pixels = Glyph(font, 'M').subspan(4, size_t(w) * VfxFontHeight(font));
+                    const auto first = std::ranges::find_if(pixels, [](uint8_t p) { return p != 255; });
+                    if (first != pixels.end()) ink = *first;
+                    // YELLDRP and BLUEDRP store both their foreground and a black (16) mask.
+                    if ((ink == 161 || ink == 227) && std::ranges::contains(pixels, uint8_t{16}))
+                        shadow = colorTranslate ? (*colorTranslate)[16] : 16;
+                }
+                if (colorTranslate) ink = (*colorTranslate)[ink];
+            }
+            const int latinHeight = VfxFontHeight(font);
+            const int tier = MCBitmapFont::Tier(latinHeight);
+            MCBitmapFont::Draw(pane, x, y, cp, tier, ink == 255 ? -1 : ink, tier, shadow == 255 ? -1 : shadow);
+            x += MCBitmapFont::Advance(cp, tier);
+            continue;
         }
-
+        const int width = VfxCharacterDraw(pane, x, y, font, static_cast<int>(cp), colorTranslate);
+        if (width < 0) return;
         x += width;
     }
 }

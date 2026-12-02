@@ -1,0 +1,33 @@
+<resources>
+    <string name="localization">Localization</string>
+    <string name="localization_intro">Use a localization package for your version of the game.</string>
+    <string name="localization_current_package">Current package</string>
+    <string name="localization_none">No localization pack</string>
+    <string name="localization_language">Language: %1$s</string>
+    <string name="localization_enable">Enable localization</string>
+    <string name="localization_import">Import ZIP</string>
+    <string name="localization_apply">Apply and restart</string>
+    <string name="localization_import_hint">Import a ZIP to get started.</string>
+    <string name="localization_ready">Ready to apply. The running game has not changed.</string>
+    <string name="localization_ready_disable">Ready to disable. The running game has not changed.</string>
+    <string name="localization_active">Localization is enabled.</string>
+    <string name="localization_disabled">Localization is disabled.</string>
+    <string name="localization_restart_help">Applying changes restarts the game. Unsaved progress will be lost.</string>
+    <string name="localization_restart_title">Restart game?</string>
+    <string name="localization_restart_confirm">Apply the localization selection and restart the game? Unsaved progress will be lost.</string>
+    <string name="localization_restart">Restart</string>
+    <string name="localization_cancel">Cancel</string>
+    <string name="localization_copying">Copying ZIP…</string>
+    <string name="localization_checking">Checking and preparing package…</string>
+    <string name="localization_preparing_game">Preparing game</string>
+    <string name="localization_preparing">Preparing localization resources…</string>
+    <string name="localization_restarting">Starting game…</string>
+    <string name="localization_import_failed">Import failed: %1$s\nYour current package was kept.</string>
+    <string name="localization_start_failed">Could not start the game: %1$s</string>
+    <string name="localization_json_link"><a href="https://github.com/nlohmann/json">JSON for Modern C++</a></string>
+    <string name="localization_json_role">Localization manifests and resource indices. MIT License.</string>
+    <string name="localization_sha_link"><a href="https://github.com/okdshin/PicoSHA2">PicoSHA2</a></string>
+    <string name="localization_sha_role">Localization package integrity checks. MIT License.</string>
+    <string name="localization_zip_link"><a href="https://github.com/richgel999/miniz">miniz</a></string>
+    <string name="localization_zip_role">Localization ZIP decompression. MIT License.</string>
+</resources>

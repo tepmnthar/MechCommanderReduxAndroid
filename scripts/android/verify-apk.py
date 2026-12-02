@@ -31,10 +31,10 @@ def main():
     assert "application-label:'Mech Commander: Gold'" in badging
     with zipfile.ZipFile(args.apk) as archive:
         files = archive.namelist()
-        forbidden = {'.exe', '.fst', '.pak', '.pkk', '.mpk', '.smk', '.rar', '.sav', '.keystore', '.jks', '.p12', '.pfx'}
+        forbidden = {'.exe', '.fst', '.pak', '.pkk', '.sol', '.mpk', '.smk', '.rar', '.sav', '.mcz4', '.keystore', '.jks', '.p12', '.pfx'}
         assert not [name for name in files if Path(name).suffix.lower() in forbidden]
         libraries = [name for name in files if name.startswith('lib/') and name.endswith('.so')]
-        assert {Path(name).name for name in libraries} == {'libmain.so', 'libSDL3.so', 'libc++_shared.so'}
+        assert {Path(name).name for name in libraries} == {'libmain.so', 'libSDL3.so', 'libc++_shared.so', 'libmcg_localization_jni.so'}
         for name in libraries:
             data = archive.read(name)
             assert name.startswith('lib/arm64-v8a/') and data[:4] == b'\x7fELF' and data[4:6] == b'\x02\x01'

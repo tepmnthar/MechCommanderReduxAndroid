@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "gui/MCTextCodec.h"
 #include "logistics/MCLogTextObject.h"
 #include "gui/MCGuiEvent.h"
 #include "gui/MCGuiFont.h"
@@ -97,7 +98,23 @@ auto MCLogTextObject::HandleEvent(MCGuiEvent& event) -> void
 
             const uint8_t key = event.Key;
 
-            if (key == 8)
+            if (event.TextScalar)
+            {
+                if (AllowedInput == MCLogInputType::Text || AllowedInput == MCLogInputType::Any)
+                {
+                    std::string letter;
+                    MCText::Append(letter, event.TextScalar);
+                    if (TextLength + static_cast<int32_t>(letter.size()) < BufferSize)
+                    {
+                        std::ranges::copy(letter, Buffer.begin() + TextLength);
+                        TextLength += static_cast<int32_t>(letter.size());
+                        Buffer[TextLength] = 0;
+                        SetCursorPos(TextLength);
+                        RestartBlink();
+                    }
+                }
+            }
+            else if (key == 8)
             {
                 if (TextLength != 0)
                 {
@@ -110,9 +127,9 @@ auto MCLogTextObject::HandleEvent(MCGuiEvent& event) -> void
                     }
                     else
                     {
-                        Buffer[static_cast<size_t>(TextLength - 1)] = '\0';
-                        newPos = CursorPos - 1;
-                        TextLength--;
+                        newPos = static_cast<int32_t>(MCText::Prefix(Text(), TextLength - 1));
+                        Buffer[newPos] = 0;
+                        TextLength = newPos;
                     }
 
                     SetCursorPos(newPos);
@@ -208,7 +225,12 @@ auto MCLogTextObject::SetStringBuffer(std::string_view text) -> int32_t
     {
         // Too long: cut to the field (no NUL is written; the buffer's last character stays one). The length is left as
         // it was.
-        length = BufferSize - 1;
+        length = static_cast<int32_t>(MCText::Prefix(text, BufferSize - 1));
+        if (MCText::HasWide(text))
+        {
+            TextLength = length;
+            Buffer[length] = 0;
+        }
         text = text.substr(0, static_cast<size_t>(length));
         std::ranges::copy(text, Buffer.begin());
         result = -1;

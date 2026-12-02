@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "gui/MCTextCodec.h"
 #include "gui/MCGuiTextObject.h"
 #include "gui/MCGuiFont.h"
 #include "gui/MCGuiSystem.h"
@@ -41,7 +42,13 @@ auto MCGuiTextObject::HandleEvent(MCGuiEvent& event) -> void
         {
             const uint8_t key = event.Key;
 
-            if (key == '\b')
+            if (event.TextScalar)
+            {
+                Text.resize(static_cast<size_t>(TextLength));
+                MCText::Append(Text, event.TextScalar);
+                TextLength = static_cast<int32_t>(Text.size());
+            }
+            else if (key == '\b')
             {
                 if (TextLength > 0)
                 {
@@ -53,7 +60,9 @@ auto MCGuiTextObject::HandleEvent(MCGuiEvent& event) -> void
                         Text.resize(static_cast<size_t>(TextLength));
                     }
 
-                    TextLength--;
+                    const size_t last = MCText::Prefix(Text, TextLength - 1);
+                    if (last + 1 < Text.size()) Text.resize(last);
+                    TextLength = static_cast<int32_t>(last);
                 }
             }
             else
@@ -97,12 +106,12 @@ auto MCGuiTextObject::Draw() -> void
 
     while (!rest.empty() && TextFont->Width(rest) > Width() - 6)
     {
-        rest.remove_prefix(1);
+        rest.remove_prefix(MCText::Next(rest).Bytes);
     }
 
     if (!rest.empty())
     {
-        TextFont->WriteString(DisplayPort->Frame(), 3, 3, rest);
+        TextFont->WriteString(DisplayPort->Frame(), 3, std::clamp((Height() - TextFont->Height(rest)) / 2, 0, 3), rest);
     }
 }
 

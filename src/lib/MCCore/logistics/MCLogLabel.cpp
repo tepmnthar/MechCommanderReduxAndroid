@@ -38,7 +38,7 @@ MCLogLabel::MCLogLabel(std::string_view text, std::shared_ptr<MCGuiFont> font) :
 auto MCLogLabel::InitAt(int32_t xPos, int32_t yPos) -> void
 {
     const MCGuiFont& font = _Font != nullptr ? *_Font : *WhiteFont;
-    MCLogObject::Init(xPos, yPos, std::max(font.Width(_Text), 1), std::max(font.Height(), 1));
+    MCLogObject::Init(xPos, yPos, std::max(font.Width(_Text), 1), std::max(font.Height(_Text), 1));
     SetTransparent(true);
 }
 
