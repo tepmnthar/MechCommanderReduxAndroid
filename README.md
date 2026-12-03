@@ -1,7 +1,8 @@
 # Mech Commander: Gold
 
 An Android port of [MechCommander Redux](https://github.com/RevenantBob/MechCommanderRedux),
-with touch gestures, configurable battlefield buttons and Android settings.
+with touch gestures, configurable battlefield buttons and Android settings,
+and a Windows x64 build with a portable native launcher.
 Based on Redux commit `b0ada64b23fc8d1bffd6d218135c7adac124415e`.
 
 Android **8.0+** · **ARM64** · Version defined in [`version.json`](version.json).
@@ -18,6 +19,36 @@ No translation package is included. Package authors can use the
 [localization pack Skill](skills/mcg-localization-pack/SKILL.md).
 
 ## Build
+
+The same source tree supports both platforms:
+
+```sh
+python scripts/build.py --target windows --configuration Release
+python scripts/build.py --target android --configuration Release
+```
+
+Both accept `--configuration Debug` and `--dist-dir`. The Android branch delegates to the existing
+Gradle wrapper and retains its signing requirements below.
+
+### Windows
+
+Install Python 3.10+ and Visual Studio Build Tools with the **v145 C++ toolset** and Windows SDK.
+The script builds the game, SDL and launcher from this repository. It downloads the pinned,
+SHA-256-verified DirectX Shader Compiler; `--dxc-dir` can supply an existing compiler directory.
+No old Localization checkout, .NET SDK, Android SDK or game data is needed to build Windows.
+
+Extract `dist/MechCommander-Gold-win-x64-<version>-release.zip` and run **MCLauncher.exe**.
+Choose a complete, writable game directory and optionally import your localization ZIP.
+Later launches start the game automatically; restore the launcher from the taskbar or run it again
+to change settings. `MCLauncher.exe --settings` opens settings without automatically starting a game.
+Saves remain in the selected game directory; launcher settings, retained ZIPs and caches live beside
+the program in `launcher-data`. No game files or localization package are included in the distribution.
+
+See [Windows usage and save migration](src/docs/INSTALL-Windows-Launcher.txt) and
+[Windows implementation, verification and Android handoff](src/docs/WINDOWS-HANDOFF.md).
+Build tests with `--tests`; the handoff documents how to run them on disposable game data.
+
+### Android
 
 Install JDK **17 or newer** and the Android SDK command-line tools, then:
 

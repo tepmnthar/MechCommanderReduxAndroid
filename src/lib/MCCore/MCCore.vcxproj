@@ -112,6 +112,7 @@
     <ClCompile Include="gui\MCGuiChatWindow.cpp" />
     <ClCompile Include="gui\MCGuiComboBox.cpp" />
     <ClCompile Include="gui\MCGuiConsole.cpp" />
+    <ClCompile Include="gui\MCBitmapFont.cpp" />
     <ClCompile Include="gui\MCGuiFont.cpp" />
     <ClCompile Include="gui\MCGuiGlobals.cpp" />
     <ClCompile Include="gui\MCGuiHolderObject.cpp" />
@@ -901,6 +902,11 @@
       <!-- As mimalloc's own Visual Studio project does: in C, MSVC's atomics shim warns (C4047, C4024). -->
       <CompileAs>CompileAsCpp</CompileAs>
     </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\localization\Localization.vcxproj">
+      <Project>{AC8D3B07-77DD-4D09-B7B3-C30A95D0B501}</Project>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
