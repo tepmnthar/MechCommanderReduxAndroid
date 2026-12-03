@@ -157,6 +157,7 @@ __pycache__/
 .local/
 .work/
 dist/
+launcher-data/
 *.apk
 *.aab
 *.keystore

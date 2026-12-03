@@ -11,12 +11,15 @@ The portable C++17 library uses miniz, nlohmann/json and PicoSHA2. It does not i
 - The host owns run lifetime: never reuse a run for a new engine or remove it while an engine is using it.
 
 The initial importer and Unicode/MCZ4 text integration were adapted from the separately supplied
-MechCommanderRedux-Localization PC source. Android lifecycle and session-file routing follow this port's contract;
-the PC launcher's user-directory policy was not imported. Windows builds are outside this iteration.
+MechCommanderRedux-Localization PC source. Android lifecycle and session-file routing follow this port's contract.
+The new Windows launcher follows the same contract: the selected game folder supplies both data and persistent
+user files, while localization session files use a fresh prepared run. The old PC launcher's separate user-folder
+policy is not used. Windows builds link `Localization.vcxproj` and `MCBitmapFont` from this repository.
 
 Run independent package tests with CMake using this folder as the source. `localization_test` optionally accepts
 an external ZIP to verify compatibility; it never bundles or distributes that ZIP. Engine-backed tests are targets
-of `src/android/CMakeLists.txt`, with disposable game data supplied at runtime.
+of `src/android/CMakeLists.txt`, with disposable game data supplied at runtime. On Windows, `mc_tests.vcxproj`
+also compiles the shared localization engine cases; see [Windows verification](../docs/WINDOWS-HANDOFF.md).
 
 Package authoring instructions: [mcg-localization-pack](../../skills/mcg-localization-pack/SKILL.md).
 Android process lifetime and validation: [Android localization](../android/LOCALIZATION.md).

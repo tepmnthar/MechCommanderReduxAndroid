@@ -66,6 +66,9 @@
     <ClCompile Include="stdafx.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="..\..\android\test\LocalizationGameTest.cpp">
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)tests;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
     <ClCompile Include="tests\AblRuntimeTests.cpp" />
     <ClCompile Include="tests\AblTests.cpp" />
     <ClCompile Include="tests\AiTests.cpp" />
