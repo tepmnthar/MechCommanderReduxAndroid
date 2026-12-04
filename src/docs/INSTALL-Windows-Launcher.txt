@@ -1,0 +1,30 @@
+MechCommander Gold — Windows 启动器
+
+1. 将程序 ZIP 解压到可写目录，运行 MCLauncher.exe。
+2. 首次选择完整游戏目录（同时包含 SYSTEM.CFG 和 MCX.EXE）。
+3. 可选“导入 ZIP”，选择 mcg-localization v1 本地化包，然后开始游戏。
+
+后续双击启动器会直接进入游戏。启动器会留在任务栏，恢复它或再次运行
+MCLauncher.exe 即可修改设置。也可使用 MCLauncher.exe --settings 始终打开设置。
+游戏运行时，关闭启动器窗口只会最小化；退出游戏后再关闭启动器。
+“应用设置并重启”会丢失未保存进度，请先在游戏中保存。
+
+本程序不包含原版游戏数据或翻译包。导入成功后，ZIP 会复制到程序旁的
+launcher-data/packages；原 ZIP 可以移走。更新翻译时请重新导入。
+launcher-data/settings.json 保存目录与选择；cache 是可重建缓存。
+游戏和启动器都关闭后，可整体移动程序文件夹；游戏目录移动后需要重新选择。
+不要在游戏运行时手动删除 launcher-data 或它的缓存。
+
+存档和游戏设置保存在选择的游戏目录中。本地化运行目录只存放本次运行的
+PKK/SOL/MPK 状态；新开游戏重新准备，SAV 存档保持不变。
+
+从旧 Localization PC 版迁移：先关闭两边游戏并备份存档；将旧 pc-preview/user
+中自己的 SAV 文件复制到新选择游戏目录对应的存档目录（默认 data/savegame），
+遇到同名文件先保留备份。不要复制旧 user 的整套汉化覆盖文件或 localization-cache。
+导入原来的本地化 ZIP 即可。启动器不会自动合并或覆盖旧 user。
+
+启动失败时检查：目录可写、游戏资源完整、SDL3.dll 与 MCRedux.exe 位于启动器旁。
+如果 ZIP 导入失败，之前的有效设置会保留。缓存缺失时会由内部 ZIP 自动重建。
+launcher-data/packages 中的内部 ZIP 缺失或损坏时，请重新导入。
+
+保留上游及第三方声明，见 licenses 与项目文档。本项目不附带原版游戏资源。

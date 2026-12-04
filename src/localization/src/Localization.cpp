@@ -24,6 +24,13 @@ std::shared_ptr<const Package> active;
 std::atomic<bool> enabled{false};
 std::atomic<uint64_t> sequence{0};
 
+// Extended Windows paths require native separators; on POSIX make_preferred is a no-op.
+fs::path ResourcePath(const std::string& value)
+{
+    return fs::u8path(value).make_preferred();
+}
+
+
 std::vector<uint8_t> Read(const fs::path& path, size_t limit)
 {
     std::ifstream input(path, std::ios::binary | std::ios::ate);
@@ -274,7 +281,7 @@ std::shared_ptr<const Package> Package::Import(const fs::path& zipPath, const fs
                 if (addition.second == item.first) ValidateBitmapFont(bytes);
             if (reusable)
             {
-                try { reusable = !fs::is_symlink(cached / fs::u8path(item.first)) && Hash(Read(cached / fs::u8path(item.first), MaxFile)) == item.second; }
+                try { reusable = !fs::is_symlink(cached / ResourcePath(item.first)) && Hash(Read(cached / ResourcePath(item.first), MaxFile)) == item.second; }
                 catch (...) { reusable = false; }
             }
         }
@@ -293,7 +300,7 @@ std::shared_ptr<const Package> Package::Import(const fs::path& zipPath, const fs
             for (const auto& item : payloads)
             {
                 const auto bytes = zip.Extract(members.at(item.first));
-                const auto destination = staging / fs::u8path(item.first);
+                const auto destination = staging / ResourcePath(item.first);
                 fs::create_directories(destination.parent_path());
                 std::ofstream output(destination, std::ios::binary);
                 output.write(reinterpret_cast<const char*>(bytes.data()), bytes.size());
@@ -325,12 +332,12 @@ std::optional<fs::path> Package::File(std::string_view path) const
         return fs::is_regular_file(*writable, error) ? writable : std::nullopt;
     }
     auto it = files_.find(Normalize(path));
-    return it == files_.end() ? std::nullopt : std::optional<fs::path>(root_ / fs::u8path(it->second));
+    return it == files_.end() ? std::nullopt : std::optional<fs::path>(root_ / ResourcePath(it->second));
 }
 std::optional<fs::path> Package::Packet(std::string_view container, uint32_t member) const
 {
     auto it = packets_.find(Normalize(container) + "#" + std::to_string(member));
-    return it == packets_.end() ? std::nullopt : std::optional<fs::path>(root_ / fs::u8path(it->second));
+    return it == packets_.end() ? std::nullopt : std::optional<fs::path>(root_ / ResourcePath(it->second));
 }
 std::optional<std::string> Package::Text(std::string_view table, uint32_t id) const
 {
@@ -342,7 +349,7 @@ std::optional<std::string> Package::Text(std::string_view table, uint32_t id) co
 std::optional<fs::path> Package::Addition(std::string_view role) const
 {
     auto it = additions_.find(std::string(role));
-    return it == additions_.end() ? std::nullopt : std::optional<fs::path>(root_ / fs::u8path(it->second));
+    return it == additions_.end() ? std::nullopt : std::optional<fs::path>(root_ / ResourcePath(it->second));
 }
 std::optional<std::string> Package::AdditionFormat(std::string_view role) const
 {
@@ -364,7 +371,7 @@ std::vector<std::string> Package::FilesIn(std::string_view directory) const
     if (prepared_)
     {
         std::error_code error;
-        for (fs::directory_iterator it(root_ / "game" / fs::u8path(normalized), error), end;
+        for (fs::directory_iterator it(root_ / "game" / ResourcePath(normalized), error), end;
              !error && it != end; it.increment(error))
         {
             const auto name = it->path().filename().u8string();
@@ -390,7 +397,7 @@ bool Package::IsPersistentFile(std::string_view path)
 std::optional<fs::path> Package::WritableFile(std::string_view path) const
 {
     if (!prepared_ || !IsSessionFile(path)) return {};
-    return root_ / "game" / fs::u8path(Normalize(path));
+    return root_ / "game" / ResourcePath(Normalize(path));
 }
 
 bool Package::Hidden(std::string_view path) const
@@ -400,7 +407,7 @@ bool Package::Hidden(std::string_view path) const
     std::error_code error;
     // Successfully recreating a file makes it visible without a separate write-tracking registry.
     return !fs::is_regular_file(*writable, error) &&
-           fs::is_regular_file(root_ / "deleted" / fs::u8path(Normalize(path)), error);
+           fs::is_regular_file(root_ / "deleted" / ResourcePath(Normalize(path)), error);
 }
 
 bool Package::RemoveFile(std::string_view path) const
@@ -409,7 +416,7 @@ bool Package::RemoveFile(std::string_view path) const
     if (!writable) return false;
     try
     {
-        Write(root_ / "deleted" / fs::u8path(Normalize(path)), "");
+        Write(root_ / "deleted" / ResourcePath(Normalize(path)), "");
         fs::remove(*writable);
         return true;
     }
@@ -433,9 +440,9 @@ std::shared_ptr<const Package> Package::PrepareRun(const fs::path& runs, std::st
         {
             if (IsSessionFile(item.first))
             {
-                const auto destination = directory / "game" / fs::u8path(item.first);
+                const auto destination = directory / "game" / ResourcePath(item.first);
                 fs::create_directories(destination.parent_path());
-                fs::copy_file(root_ / fs::u8path(item.second), destination);
+                fs::copy_file(root_ / ResourcePath(item.second), destination);
             }
             item.second = "payload/" + item.second;
         }

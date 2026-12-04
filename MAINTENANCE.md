@@ -2,10 +2,10 @@
 
 - Redux authorization is still pending. Confirm it before preparing the final licensing and publication text.
   No new project license has been assigned. Preserve existing upstream and third-party notices.
-- `origin`: `git@github.com:tepmnthar/MechCommanderReduxAndroid.git`.
+- `origin`: `https://github.com/tepmnthar/MechCommanderReduxAndroid.git`.
   `upstream`: `https://github.com/RevenantBob/MechCommanderRedux.git`.
   The Android port starts from `b0ada64`; upstream history is retained.
-- `version.json` supplies the release name for Gradle and Android native code.
+- `version.json` supplies the release name for Gradle, Android native code and Windows packaging.
   Increase `mcgVersionCode` in `src/android/gradle.properties` for each Android update.
 - `mcgArtifactName` and `mcgAbi` in that same Gradle properties file own the artifact prefix and ABI.
   `gradle/distribution.gradle` automatically exports each APK and its checksum/metadata to `dist/`.
@@ -27,3 +27,12 @@
   `--localization` accepts a prepared directory, never a ZIP. A new engine process requires a new writable run;
   Activity resume does not. Keep original ZIPs and extracted package caches separate from writable run files.
   Android keeps `--data` and `--user` pointed at the player's selected game folder.
+- Windows uses the same data/user rule and ZIP protocol. `scripts/build.py --target windows`
+  builds only MCRedux and MCLauncher (plus test binaries with `--tests`), never the editor.
+  It generates the Windows version header without .NET. Dependencies come from this tree and the
+  pinned DXC download. `--target android` delegates to Gradle without modifying its interfaces.
+- `src/apps/MCLauncher` owns Windows configuration, background imports, fresh run preparation,
+  engine lifetime and portable `launcher-data`. Keep active and draft selections distinct;
+  prepare replacements before stopping the current game. Never prune a live engine's run.
+- The Windows handoff and explicit validation limits are recorded in
+  [WINDOWS-HANDOFF.md](src/docs/WINDOWS-HANDOFF.md). Windows checks are not Android acceptance.
