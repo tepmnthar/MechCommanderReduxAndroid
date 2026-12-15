@@ -1,0 +1,28 @@
+{
+  "$schema": "https://recompa.app/schema/recompa.json",
+  "format": 1,
+  "kind": "port",
+  "name": "Mech Commander: Gold",
+  "game": "Mech Commander: Gold",
+  "original_platform": "pc",
+  "type": "source-port",
+  "upstream": "https://github.com/RevenantBob/MechCommanderRedux",
+  "description": "Android port of MechCommander Redux with touch controls, on-screen buttons and keyboard and mouse support. Requires the game files from your own PC copy of MechCommander Gold.",
+  "genres": [
+    "strategy"
+  ],
+  "asset_pattern": "^MechCommander-Gold-arm64-[0-9]+\\.[0-9]+\\.[0-9]+-release\\.apk$",
+  "assets": [
+    {
+      "id": "data",
+      "label": "MechCommander Gold game folder (PC)",
+      "manual": true,
+      "accepted": [],
+      "delivery": {
+        "mode": "in_app_picker"
+      },
+      "instructions_md": "Copy your complete MechCommander Gold installation to a writable folder on your Android device. In **Port settings → Game files**, allow storage access if prompted, then choose the folder containing `MCX.EXE` and tap **Start game**. The game saves your progress in that folder. A localization ZIP is optional.",
+      "romm": false
+    }
+  ]
+}

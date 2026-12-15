@@ -21,6 +21,10 @@
 - Layout JSON and vector XML are source assets. Historical preview generators and screenshots are not build inputs.
 - CI builds without game data. Input tests need a complete external installation. Device tests must use
   disposable copies and silent, headless emulators (`-no-window -no-audio -no-snapshot`), closed afterward.
+- For each stable Android release, attach the signed APK, its `.apk.sha256` and `recompa.json` from
+  the same distribution directory. Edit the root [Recompa manifest](recompa.json) and validate it
+  against the [official schema](https://recompa.app/schema/recompa.json) when changing it.
+  The per-build `.apk.json` is local metadata. See the [catalog guide](https://recompa.app/sdk/).
 - Do not commit game files, APKs, local SDKs, emulator images, user settings or signing keys.
   `.local/` is reserved for ignored validation artifacts.
 - Localization is included from Android 1.0.1 (validated as 1.1.0-preview.1).
