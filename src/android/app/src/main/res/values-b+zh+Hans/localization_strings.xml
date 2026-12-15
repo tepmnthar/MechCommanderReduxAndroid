@@ -1,6 +1,8 @@
 <resources>
     <string name="localization">游戏本地化</string>
     <string name="localization_intro">为当前游戏版本选择本地化包。</string>
+    <string name="localization_example">示例：<u>Darkest Hours 4.2 简体中文包</u></string>
+    <string name="localization_no_browser">没有可用的浏览器。</string>
     <string name="localization_current_package">当前本地化包</string>
     <string name="localization_none">未选择本地化包</string>
     <string name="localization_language">内容语言：%1$s</string>

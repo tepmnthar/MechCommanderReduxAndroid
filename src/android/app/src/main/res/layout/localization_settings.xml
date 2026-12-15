@@ -1,7 +1,11 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="10dp">
     <TextView style="@style/SettingsHeading" android:text="@string/localization" />
     <TextView style="@style/SettingsCopy" android:text="@string/localization_intro" android:paddingTop="4dp" />
-    <TextView style="@style/SettingsCopy" android:text="@string/localization_current_package" android:paddingTop="18dp" />
+    <TextView android:id="@+id/localization_example" style="@style/SettingsCopy"
+        android:layout_width="wrap_content" android:minHeight="48dp" android:gravity="center_vertical"
+        android:text="@string/localization_example" android:textColor="@color/settings_link_text"
+        android:focusable="true" android:background="?android:attr/selectableItemBackground" />
+    <TextView style="@style/SettingsCopy" android:text="@string/localization_current_package" android:paddingTop="4dp" />
     <TextView android:id="@+id/localization_package" style="@style/SettingsOption" android:paddingTop="4dp" android:paddingBottom="4dp" />
     <TextView android:id="@+id/localization_language" style="@style/SettingsCopy" />
     <Switch android:id="@+id/localization_enabled" style="@style/SettingsOption" android:layout_marginTop="8dp" android:minHeight="52dp" android:text="@string/localization_enable" />
