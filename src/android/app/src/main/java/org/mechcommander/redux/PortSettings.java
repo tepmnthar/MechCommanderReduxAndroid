@@ -69,14 +69,14 @@ final class PortSettings {
     }
     private static Section[] sections(PortSettingsActivity activity) {
         return new Section[] {
+            new Section(R.string.settings_language, R.layout.language_settings, activity::bindLanguage),
+            new Section(R.string.game_files, R.layout.game_files, activity::bindGameFiles),
+            new Section(R.string.localization, R.layout.localization_settings, activity::bindLocalization),
             new Section(R.string.overlay_gestures, R.layout.touch_settings, PortSettings::bindTouch),
             new Section(R.string.overlay_settings, R.layout.battlefield_settings, PortSettings::bindBattlefield),
             new Section(R.string.display, R.layout.display_settings, PortSettings::bindDisplay),
-            new Section(R.string.game_files, R.layout.game_files, activity::bindGameFiles),
-            new Section(R.string.localization, R.layout.localization_settings, activity::bindLocalization),
             new Section(R.string.tutorial, R.layout.settings_article, PortSettingsContent::tutorial),
-            new Section(R.string.credits, R.layout.settings_article, PortSettingsContent::credits),
-            new Section(R.string.settings_language, R.layout.language_settings, activity::bindLanguage)
+            new Section(R.string.credits, R.layout.settings_article, PortSettingsContent::credits)
         };
     }
 

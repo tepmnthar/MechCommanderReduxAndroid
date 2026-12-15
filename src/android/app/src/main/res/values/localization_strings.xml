@@ -1,6 +1,8 @@
 <resources>
     <string name="localization">Localization</string>
     <string name="localization_intro">Use a localization package for your version of the game.</string>
+    <string name="localization_example">Example: <u>Darkest Hours 4.2 – Simplified Chinese</u></string>
+    <string name="localization_no_browser">No web browser available.</string>
     <string name="localization_current_package">Current package</string>
     <string name="localization_none">No localization pack</string>
     <string name="localization_language">Language: %1$s</string>

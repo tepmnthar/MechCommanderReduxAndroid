@@ -1,10 +1,13 @@
 package org.mechcommander.redux;
 
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.net.Uri;
 import android.view.View;
 import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
 import java.io.IOException;
 
 /** UI reads persisted draft/active selections; importing never applies one. */
@@ -19,6 +22,7 @@ final class LocalizationPage {
     void pause() { LocalizationImport.forget(observer); }
     void bind(View view) {
         page = view;
+        page.findViewById(R.id.localization_example).setOnClickListener(v -> openExample());
         page.findViewById(R.id.localization_import).setOnClickListener(v -> {
             Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                     .setType("application/zip").putExtra(Intent.EXTRA_MIME_TYPES,
@@ -51,6 +55,19 @@ final class LocalizationPage {
         });
         refresh();
     }
+    private void openExample() {
+        Uri url = Uri.parse("https://github.com/tepmnthar/MCG-Darkest-Hours-zh-CN");
+        Intent open = new Intent(Intent.ACTION_VIEW, url);
+        // Resolve a generic HTTPS browser so a GitHub app link cannot take over.
+        open.setSelector(new Intent(Intent.ACTION_VIEW, Uri.parse("https://"))
+                .addCategory(Intent.CATEGORY_BROWSABLE));
+        try {
+            activity.startActivity(open);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(activity, R.string.localization_no_browser, Toast.LENGTH_SHORT).show();
+        }
+    }
+
     void refresh() {
         if (page == null || activity.isDestroyed()) return;
         updating = true;
