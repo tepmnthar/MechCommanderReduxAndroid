@@ -68,6 +68,12 @@ def main():
         assert (signature.returncode == 0) == metadata['signed'], 'APK signing state differs from the distribution name'
         if not metadata['signed']:
             assert b'DOES NOT VERIFY' in signature.stdout, 'Signature tool could not check the unsigned APK'
+        elif variant == 'release':
+            manifest = (args.apk.parent / 'recompa.json').read_bytes()
+            assert manifest == (ROOT / 'recompa.json').read_bytes(), 'Stale Recompa manifest'
+            if '-preview.' not in version:
+                pattern = json.loads(manifest.decode('utf-8'))['asset_pattern']
+                assert re.fullmatch(pattern, args.apk.name), 'Recompa cannot select this release APK'
         result.update(variant=variant, signed=metadata['signed'], distributionVerified=True)
     print(json.dumps(result, indent=2))
 
